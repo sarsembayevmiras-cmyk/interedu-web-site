@@ -1,0 +1,1 @@
+export default function Brand({href='/'}:{href?:string}){return <a className="brand interedu-brand" href={href} aria-label="InterEdu — International Education"><img className="interedu-brand-image" src="/interedu-wordmark.svg" alt="InterEdu — International Education" width="244" height="68"/></a>}

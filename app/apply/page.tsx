@@ -1,0 +1,5 @@
+import ApplicationForm from './application-form';
+import {getUniversity,programs as catalogPrograms} from '@/lib/catalog-programs';
+import {products} from '@/lib/crm';
+export const metadata={title:'Анкета на обучение — InterEdu',description:'Оставьте заявку на обучение в Турции или Китае. Пять образовательных направлений InterEdu.'};
+export default async function Apply({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){const p=await searchParams;const product=typeof p.product==='string'&&products.includes(p.product)?p.product:'';const university=typeof p.university==='string'?getUniversity(p.university):undefined;const selectedProgram=typeof p.program==='string'?catalogPrograms.find(x=>x.id===p.program&&x.universityId===university?.id):undefined;return <ApplicationForm initialUniversityId={university?.product===product?university.id:''} initialProgramId={university?.product===product?selectedProgram?.id||'':''} initialProduct={product} initialSpecialty={selectedProgram?.name|| (typeof p.specialty==='string'?p.specialty.slice(0,250):'')} initialLanguage={p.lang==='kz'?'kz':'ru'}/>}

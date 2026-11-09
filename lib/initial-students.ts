@@ -1,0 +1,2 @@
+import type {Student} from './crm';
+export const initialStudents:Student[] = [{id:'miras-muftash',name:'Мирас Муфташ',phone:'',country:'Турция',product:'Госвузы Турции',university:'Сакарья',specialty:'Международные отношения',stage:'Зачислен',total:920000,paid:920000,nextDate:'2026-11-03',nextAction:'Связаться, узнать об учёбе и запросить отзыв и фото/видео для Instagram',notes:'Уже поступил и отправился на учёбу. Поддерживать связь ежемесячно. Перед публикацией согласовать использование контента. Год набора не уточнён.',documents:'',contentMonthly:true}];

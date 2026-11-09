@@ -1,0 +1,28 @@
+// Exercise the real request handlers with SQLite and an injected local identity.
+// No production records or external services are accessed.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const ts=require('typescript');const{DatabaseSync}=require('node:sqlite');
+const sql=new DatabaseSync(':memory:');sql.exec('CREATE TABLE applications(id TEXT PRIMARY KEY,name TEXT,phone TEXT,city TEXT,education TEXT,country TEXT,product TEXT,specialty TEXT,year TEXT,comment TEXT,created_at TEXT,status TEXT,student_id TEXT,consent_at TEXT); CREATE TABLE crm_state(id TEXT PRIMARY KEY,payload TEXT,revision INTEGER);');
+let owner=false;
+const DB={prepare(query){let args=[];const stmt=()=>sql.prepare(query);return{bind(...a){args=a;return this},async first(){return stmt().get(...args)||null},async all(){return{results:stmt().all(...args)}},async run(){return{meta:{changes:Number(stmt().run(...args).changes)}}}}},async batch(queries){sql.exec('BEGIN');try{const r=[];for(const q of queries)r.push(await q.run());sql.exec('COMMIT');return r}catch(e){sql.exec('ROLLBACK');throw e}}};
+const cache=new Map();function load(file){file=path.resolve(file);if(cache.has(file))return cache.get(file).exports;const mod={exports:{}};cache.set(file,mod);const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;const localRequire=id=>{if(id==='cloudflare:workers')return{env:{DB}};if(id==='@/lib/owner')return{isOwner:async()=>owner};if(id.startsWith('@/'))return load(path.join(process.cwd(),id.slice(2)+'.ts'));if(id.startsWith('.'))return load(path.resolve(path.dirname(file),id+'.ts'));return require(id)};vm.runInThisContext('(function(require,module,exports){'+code+'\n})',{filename:file})(localRequire,mod,mod.exports);return mod.exports}
+const intake=load('app/api/applications/route.ts'),accept=load('app/api/applications/accept/route.ts');
+const body={id:'catalog-test-00000001',name:'LOCAL TEST',phone:'+70000000000',city:'TEST',education:'Школа',country:'Турция',product:'Госвузы Турции',specialty:'Международная торговля и логистика',year:'2027',comment:'Test only',consent:true,website:'',universityId:'bursa',programId:'bursa-trade',studyLevel:'Бакалавриат — 4 года',studyLanguage:'Турецкий'};
+const req=(data,origin='https://local.test')=>new Request('https://local.test/api/applications',{method:'POST',headers:{'content-type':'application/json',origin},body:JSON.stringify(data)});
+(async()=>{
+ assert.equal((await intake.GET()).status,403);assert.equal((await intake.GET(new Request('https://local.test/api/applications?view=overview'))).status,403);assert.equal((await accept.POST(req({}))).status,403);
+ assert.equal((await intake.POST(req(body,'https://other.test'))).status,403);
+ assert.equal((await intake.POST(req({...body,universityId:'sakarya'}))).status,400);
+ assert.equal((await intake.POST(req({...body,studyLevel:'Магистратура'}))).status,400);
+ assert.equal((await intake.POST(req(body))).status,200);assert.equal((await intake.POST(req(body))).status,200);
+ assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM applications').get().n,1);
+ owner=true;const overview=await(await intake.GET(new Request('https://local.test/api/applications?view=overview'))).json();assert.equal(overview.newCount,1);assert.equal(overview.applications.length,1);assert.equal(overview.applications[0].name,body.name);const a=(await(await intake.GET()).json()).applications[0];assert.equal(a.university,'Bursa Technical University');assert.equal(a.studyLevel,body.studyLevel);assert(!a.comment.includes('Каталог InterEdu:'));
+ let r=await accept.POST(req({id:body.id,country:'Турция',product:body.product}));assert.equal(r.status,200);
+ const afterAcceptance=await(await intake.GET(new Request('https://local.test/api/applications?view=overview'))).json();assert.equal(afterAcceptance.newCount,0);assert.deepEqual(afterAcceptance.applications,[]);
+ const students=JSON.parse(sql.prepare("SELECT payload FROM crm_state WHERE id='students'").get().payload);const student=students.find(s=>s.id==='application-'+body.id);assert.equal(student.university,'Bursa Technical University');assert.equal(student.specialty,body.specialty);assert(student.notes.includes(body.studyLevel));
+ r=await accept.POST(req({id:body.id,country:'Турция',product:body.product}));assert.equal((await r.json()).alreadyAccepted,true);
+ const before=JSON.stringify(sql.prepare('SELECT payload FROM crm_state').all());owner=false;assert.equal((await accept.POST(req({id:body.id,country:'Турция',product:body.product}))).status,403);assert.equal(before,JSON.stringify(sql.prepare('SELECT payload FROM crm_state').all()));
+ const online={...body,id:'catalog-test-online-2',product:'Anadolu онлайн',universityId:'anadolu',programId:'anadolu-english-3',specialty:'Международные отношения',studyLanguage:'Английский',examCity:'Алматы'};assert.equal((await intake.POST(req(online))).status,200);assert.equal((await intake.POST(req({...online,id:'catalog-test-online-3',programId:'',studyLevel:'Колледж — 2 года',specialty:'Программирование'}))).status,400);
+ owner=true;for(let i=0;i<6;i++)assert.equal((await intake.POST(req({...body,id:'overview-extra-test-'+i}))).status,200);const latest=await(await intake.GET(new Request('https://local.test/api/applications?view=overview'))).json();assert.equal(latest.newCount,7);assert.equal(latest.applications.length,5);assert(!latest.applications.some(a=>a.id===body.id));
+ console.log('PASS: authorization, origin, context validation, idempotency, SQLite persistence, acceptance and CRM fields.');
+})().catch(e=>{console.error(e);process.exitCode=1});
