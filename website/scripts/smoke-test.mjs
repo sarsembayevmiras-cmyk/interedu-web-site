@@ -12,8 +12,8 @@ const check = (ok, msg) => {
 const read = (p) => (existsSync(join(dist, p)) ? readFileSync(join(dist, p), "utf8") : "");
 
 const pages = {
-  kk: { file: "kk/index.html", other: "ru", text: "Түркия мен Қытайда оқу" },
-  ru: { file: "ru/index.html", other: "kk", text: "обучении в Турции и Китае" },
+  kk: { file: "kk/index.html", other: "ru", text: "Түркия мен Қытайда оқу", nav: "Тілді таңдау" },
+  ru: { file: "ru/index.html", other: "kk", text: "обучении в Турции и Китае", nav: "Выбор языка" },
 };
 
 for (const [lang, p] of Object.entries(pages)) {
@@ -25,6 +25,7 @@ for (const [lang, p] of Object.entries(pages)) {
   check(html.includes("noindex"), `${p.file}: yayından önce noindex`);
   check(html.includes(`href="/${p.other}/"`), `${p.file}: diğer dile bağlantı (/${p.other}/)`);
   check(html.includes(p.text), `${p.file}: dile uygun metin`);
+  check(html.includes(`aria-label="${p.nav}"`), `${p.file}: dil menüsü etiketi sayfa dilinde`);
 }
 
 const root = read("index.html");

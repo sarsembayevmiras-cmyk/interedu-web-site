@@ -31,7 +31,7 @@ const langs = Object.keys(ui) as Lang[];
   <body>
     <header class="site-header">
       <a class="brand" href={`/${lang}/`}>Inter Edu</a>
-      <nav class="lang-switch" aria-label="Language">
+      <nav class="lang-switch" aria-label={t.langNav}>
         {
           langs.map((l) => (
             <a href={`/${l}/`} hreflang={l} lang={l} aria-current={l === lang ? "page" : undefined}>
@@ -51,6 +51,8 @@ const langs = Object.keys(ui) as Lang[];
   :root {
     --ie-navy: #0b2d6b;
     --ie-blue: #1e6bff;
+    /* Açık mavi zemin (#e9f2ff) üzerinde metin için: kontrast 6.9:1 (WCAG AA ≥ 4.5:1) */
+    --ie-blue-text: #0a47c2;
     --ie-warm: #ffb547;
     --ie-bg: #ffffff;
     --ie-muted: #536b91;
@@ -93,7 +95,7 @@ const langs = Object.keys(ui) as Lang[];
     border-radius: 0.375rem;
   }
   .lang-switch a[aria-current="page"] {
-    color: var(--ie-blue);
+    color: var(--ie-blue-text);
     background: #e9f2ff;
     font-weight: 600;
   }

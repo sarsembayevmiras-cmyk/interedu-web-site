@@ -64,6 +64,7 @@ Karar verildi: **Astro** (bkz. §1). Değerlendirmenin özü:
 - **Astro `7.3.8`** (sürüm sabit). Neden 7.3.8: Astro 7.4.x, Node `>=22.22`–`>=22.23.4` istiyor. Proje Node `>=22.13` ile çalışıyor; iki projenin aynı Node sürümüyle çalışması için Node 22.12'yi destekleyen son sürüm seçildi. Bağımlılıklar, CRM'nin tedarik zinciri kuralına benzer biçimde yalnız en az 7 gün önce yayımlanmış sürümlerden kuruldu (`npm install --before=2026-11-27`).
 - **Paket yöneticisi npm.** Kök dizindeki `pnpm-workspace.yaml`, `website/` içinde pnpm kullanılırsa klasörü CRM'nin çalışma alanına bağlayabilirdi; npm bunu yapmaz ve iki proje bağımsız kalır.
 - **İçerik:** `/kk/` ve `/ru/` başlangıç sayfaları (Inter Edu adı, kısa tanıtım, "site hazırlanıyor" notu), dil geçişi, `/` adresinden `/kk/`'ye yönlendirme. Metinler geçici taslaktır; içerik sürecine göre (ChatGPT yazar → Miras onaylar) değiştirilecek.
+- **Erişilebilirlik:** Dil menüsünün `aria-label` etiketi sayfa dilinde ("Тілді таңдау" / "Выбор языка"); aktif dil rengi WCAG AA kontrastını sağlıyor (ChatGPT 2. denetim düzeltmesi).
 - **Yayından önce kapalı:** Her sayfada `noindex`, `robots.txt` içinde `Disallow: /`. Yayın görevinde açılacak.
 - **Yok (kapsam dışı):** katalog, tasarım sistemi, form, CRM bağlantısı, analitik, istemci JavaScript'i.
 
@@ -108,11 +109,12 @@ Ortam: Windows 11, Node 22.14.0, pnpm 11.25.0 (corepack), npm 10.9.2, Chrome (he
 | CRM derleme çıktısı izolasyonu | `website/` varken ve yokken `dist/` dosya karşılaştırması; CSS ayrıca `main` dalındaki orijinal hal (`docs/` ve `website/` yokken) ile karşılaştırıldı | Dosya yapısı aynı; CSS özeti (`5fd40222…`) `main` ile birebir aynı. Diğer farklar derlemenin kendi rastgeleliğinden (bkz. §6) |
 | Yeni site tip kontrolü | `npm run check` | 0 hata, 0 uyarı, 0 ipucu |
 | Yeni site derleme | `npm run build` | Başarılı, 3 sayfa |
-| Yeni site duman testi | `npm run smoke` | 18/18 kontrol geçti |
+| Yeni site duman testi | `npm run smoke` | 20/20 kontrol geçti |
 | Temiz kurulumdan tam test | `npm ci && npm test` | Başarılı |
 | Yerel önizleme | `npm run preview` + HTTP istekleri | `/`, `/kk/`, `/ru/`, `/robots.txt`, `/favicon.svg`: 200; olmayan sayfa: 404 |
 | Masaüstü / mobil görünüm | Chrome headless ekran görüntüleri (1366 px; 360 ve 390 px) | Taşma yok, dil geçişi görünür (`docs/gorev-001/`) |
 | Tarayıcı konsolu | — | Sayfalarda JavaScript yok; konsol hatası kaynağı yok |
+| Renk kontrastı (WCAG AA) | Kontrast oranı hesabı | Aktif dil bağlantısı `#0a47c2` / `#e9f2ff`: 6.9:1 (önce `#1e6bff`: 4.0:1, yetersizdi). Diğer metinler: 5.1:1 – 13.1:1 |
 | Bağımlılık güvenliği | `npm audit` | 1 orta önemde bildirim (Astro ≤7.4.6). Bu iskelete uygulanmıyor; bkz. §10 |
 
 ## 10. Bilinen eksikler ve riskler
