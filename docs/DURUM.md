@@ -12,6 +12,7 @@
   2. **Yönetim paneli:** Önce iskelet; yayından önce kod yazmadan içerik düzenlemeyi sağlayan panel. GÖREV 001'de yapılmaz.
   3. **`PUBLIC_SITE_BRIDGE_KEY`:** Canlı ortamda tanımlı olup olmadığı form entegrasyonu aşamasında kontrol edilecek. Değeri paylaşılmaz.
   4. **Hukuk:** Yayından önce Kazakistan'da uzman hukukçu belirlenecek. Hukuki uygunluk doğrulanmadan yeni siteden gerçek müşteri verisi toplanmaz.
+- **04.12.2026 — CRM izolasyon ayarları:** Proje sahibi, Claude'un önerdiği iki CRM ayar değişikliğini (`app/globals.css` içinde iki `@source not` satırı; `eslint.config.mjs` içinde `"website/**"`) ChatGPT sohbetinde açıkça **onaylamıştır**. Uygulama ve testler: §6, §9.
 
 ## 2. Aktif görev
 
@@ -72,9 +73,11 @@ Karar verildi: **Astro** (bkz. §1). Değerlendirmenin özü:
 
 - CRM'nin derleme çıktısı, `website/` varken ve yokken karşılaştırıldı. Dosya yapısı ve CSS birebir aynı. Değişen 48 dosya, `website/` yokken arka arkaya yapılan iki derlemede de aynı sayıda değişiyor; fark derlemenin rastgele `BUILD_ID` değerinden geliyor, `website/` klasöründen değil.
 - **Bulunan ve çözülen sorun:** CRM'nin Tailwind 4'ü, depodaki dosyaları otomatik tararken `website/` ve `docs/` klasörlerini de okuyor ve bu dosyalarda Tailwind sınıf adına benzeyen kelimeler görürse CRM CSS'ine ekliyor. `astro.config.mjs` içindeki çıktı türü satırında geçen İngilizce "statik" kelimesi, CRM CSS'ine fazladan bir konumlandırma sınıfı (`position` kuralı) ekliyordu. Satır kaldırıldı (statik çıktı zaten Astro'nun varsayılanı). Aynı kelime bu belgede de geçtiğinde aynı etki görüldü; ifade değiştirildi. CSS yeniden birebir aynı. (Bu yüzden bu bölümde o kelime bilerek yazılmamıştır.)
-- **Kalıcı çözüm önerisi (CRM dosyasına dokunduğu için proje sahibi onayı gerekir):**
-  1. `app/globals.css` içine `@source not "../website";` ve `@source not "../docs";` eklemek: Tailwind'in bu klasörleri hiç taramaması için. Bu yapılmazsa `website/` veya `docs/` içine ileride eklenecek metinler CRM CSS'ine yeni sınıflar ekleyebilir (CRM'nin görünümü bozulmaz, yalnız CSS dosyası büyür; ancak "CRM çıktısı değişmedi" kontrolü her görevde tekrar gerekir).
-  2. `eslint.config.mjs` içindeki `globalIgnores` listesine `"website/**"` eklemek: CRM'nin `pnpm lint` komutu şu an yerelde oluşan `website/.astro/` tip dosyalarını da tarıyor (6 hata). Bu dosyalar depoya girmiyor; yalnız `website/` yerelde derlendiğinde görülür.
+- **Kalıcı çözüm — uygulandı (proje sahibi onayı: 04.12.2026, bkz. §1):** Yalnız şu iki ayar değişti; CRM'nin kaynak kodu, veritabanı, API'si ve iş mantığı değişmedi.
+  1. `app/globals.css` (2. ve 3. satır): `@source not "../website";` ve `@source not "../docs";`. Tailwind bu iki klasörü artık taramıyor. Bu satırlar yalnız derleme aracına talimattır; çıkan CSS'e girmez.
+  2. `eslint.config.mjs`: `globalIgnores` listesine `"website/**"`. CRM'nin `pnpm lint` komutu artık yerelde oluşan `website/.astro/` tip dosyalarını taramıyor (önceden 6 hata).
+- **Etkinlik kanıtı (Tailwind):** `website/src/` ve `docs/` içine geçici olarak Tailwind sınıf adları içeren iki deneme dosyası konuldu ve CRM derlendi. Ayarlar varken CSS özeti `5fd40222…` (değişmedi); ayarlar geri alındığında `aca79b14…` (deneme sınıfları CSS'e girdi). Deneme dosyaları silindi, depoya girmedi.
+- **Not (yalnız bu bilgisayar):** Depo, adında `İ` harfi geçen bir klasörde olduğu için ESLint'in yok sayma kuralları (`dist/**` dahil hiçbiri) bu yolda çalışmıyor. Bu, Node'un Windows'ta yolları küçük harfe çevirirken `İ` harfini iki karaktere dönüştürmesinden kaynaklanıyor; ayarlardan değil. Lint ölçümleri bu yüzden aynı commit'in ASCII bir yolda açılmış ayrı çalışma kopyasında (`git worktree`) yapıldı. Başka bilgisayarlarda ve GitHub'da bu sorun yoktur.
 
 ## 7. Yönetim paneli planı (karar 2 — sonraki görevler için)
 
@@ -115,12 +118,17 @@ Ortam: Windows 11, Node 22.14.0, pnpm 11.25.0 (corepack), npm 10.9.2, Chrome (he
 | Masaüstü / mobil görünüm | Chrome headless ekran görüntüleri (1366 px; 360 ve 390 px) | Taşma yok, dil geçişi görünür (`docs/gorev-001/`) |
 | Tarayıcı konsolu | — | Sayfalarda JavaScript yok; konsol hatası kaynağı yok |
 | Renk kontrastı (WCAG AA) | Kontrast oranı hesabı | Aktif dil bağlantısı `#0a47c2` / `#e9f2ff`: 6.9:1 (önce `#1e6bff`: 4.0:1, yetersizdi). Diğer metinler: 5.1:1 – 13.1:1 |
+| **CRM izolasyon ayarları (onaylı) — derleme** | `pnpm build` (asıl depo ve ASCII yollu çalışma kopyası) | Başarılı. CSS özeti `5fd40222a12105b576c706d5db3c9a02`: ayarlardan önceki ve `main` dalındaki ile aynı |
+| **CRM izolasyon ayarları — lint** | `pnpm lint` (ASCII yollu çalışma kopyası, `website/` derlenmiş halde; bkz. §6 not) | Ayarlardan önce 35 hata / 9 uyarı; sonra **29 hata / 9 uyarı**. Eksilen 6 hatanın tamamı `website/.astro/` dosyalarından. CRM kaynak kodundaki hata satırları birebir aynı; yeni hata yok |
+| **CRM izolasyon ayarları — Tailwind etkinliği** | Geçici deneme dosyalarıyla derleme (§6) | Ayarlarla CSS değişmedi; ayarlar olmadan değişti. Ayar etkin |
+| **Yeni site, ayarlardan sonra** | `npm ci && npm test` | Başarılı: 0 hata / 0 uyarı / 0 ipucu, 3 sayfa, 20/20 kontrol |
 | Bağımlılık güvenliği | `npm audit` | 1 orta önemde bildirim (Astro ≤7.4.6). Bu iskelete uygulanmıyor; bkz. §10 |
 
 ## 10. Bilinen eksikler ve riskler
 
 - **Astro güvenlik bildirimleri:** GHSA-mh32-jxcr-mh9f (dinamik etiket adlarında XSS; iskelette dinamik etiket yok) ve GHSA-r3h5-4585-7x3w (`@astrojs/node` görsel ucu; bu proje o adaptörü kullanmıyor, çıktı tamamen statik). Düzeltilmiş sürüm Astro ≥7.4.7, o da Node ≥22.23.4 istiyor. Öneri: bir sonraki görevde Node'u ≥22.23.4'e (CRM'nin `>=22.13` şartıyla uyumlu) ve Astro'yu güncel 7.4.x sürümüne yükseltmek.
-- **CRM izolasyonu kalıcı değil:** Tailwind ve ESLint kök ayarları `website/` klasörünü görüyor (bkz. §6). Kalıcı çözüm, CRM'de iki satırlık ayar değişikliği gerektiriyor ve proje sahibinin onayını bekliyor.
+- ~~CRM izolasyonu kalıcı değil~~ — **çözüldü** (04.12.2026, onaylı iki ayar; bkz. §6).
+- CRM `pnpm lint` önceden var olan 29 hata / 9 uyarı veriyor (CRM kaynak kodunda; bu görevde dokunulmadı).
 - CRM'nin canlı sürümü (Sites) GitHub'dan bağımsız; CRM değişiklikleri ayrıca Sites'a aktarılmalı.
 - `PUBLIC_SITE_BRIDGE_KEY` doğrulanmadı (karar 3).
 - Kişisel verilerin yurt dışında saklanması riski (bkz. §5, karar 4).
@@ -137,6 +145,7 @@ Ortam: Windows 11, Node 22.14.0, pnpm 11.25.0 (corepack), npm 10.9.2, Chrome (he
 - [x] `website/` Astro başlangıç iskeleti, testler, önizleme
 - [x] `README.md` (kök) ek bölüm + `website/README.md`
 - [x] `.gitignore`: yeni kurallar eklendi, mevcutlar korundu; `website/.gitignore`
+- [x] CRM izolasyonu: onaylı iki ayar (`app/globals.css`, `eslint.config.mjs`) ve testleri
 - [ ] Yönetim paneli: sonraki görevler (§7)
 
 ## 12. Sıradaki çalışma
