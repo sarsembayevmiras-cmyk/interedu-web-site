@@ -112,3 +112,14 @@ Inter Edu — Қазақстандағы оқушылар мен ата-анал
 ---
 **Бекіту сұрағы:** «Осы жоба қорытындысын мақұлдайсың ба?»
 Мирас нақты **«ONAYLIYORUM»** деп жазбайынша, Claude Code/Alperen үшін GÖREV 001 дайындалмайды және орындауға жіберілмейді.
+
+---
+
+## 13. Proje sahibinin kararları — 04.12.2026
+
+> Bu bölüm sonradan eklenmiştir. Yukarıdaki 1–12. bölümler onaylanan orijinal metindir ve değiştirilmemiştir. Bu kararlar, orijinal metindeki ilgili önerilerin (özellikle §9'daki WordPress önerisinin) yerine geçer.
+
+1. **Teknoloji: Astro.** Yeni SEO sitesi mevcut GitHub deposunda, `website/` klasörü altında, bağımsız bir site olarak geliştirilecek. Mevcut CRM korunacak. (§9'daki WordPress önerisinin yerine geçer.)
+2. **Yönetim paneli:** Önce çalışan proje iskeleti oluşturulacak. Site **yayına girmeden önce** üniversiteleri, fiyatları, kabul tarihlerini ve SEO makalelerini kod yazmadan düzenlemeyi sağlayan bir yönetim paneli eklenecek. Panel GÖREV 001'de geliştirilmeyecek; sonraki görevlerde planlanacak.
+3. **CRM bağlantı anahtarı:** `PUBLIC_SITE_BRIDGE_KEY` anahtarının canlı ortamda tanımlı olup olmadığı henüz doğrulanmadı; form entegrasyonu aşamasında kontrol edilecek. Anahtarın değeri paylaşılmayacak.
+4. **Kişisel veriler:** Yayından önce Kazakistan'da kişisel verilerin korunması konusunda uzman bir hukukçu belirlenecek. Hukuki uygunluk doğrulanmadan yeni site üzerinden gerçek müşteri verisi toplanmayacak.

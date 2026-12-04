@@ -1,0 +1,16 @@
+# Bağımlılıklar ve derleme çıktıları
+node_modules/
+dist/
+.astro/
+
+# Ortam dosyaları ve gizli bilgiler (gerçek değerler asla depoya girmez)
+.env
+.env.*
+!.env.example
+.dev.vars*
+
+# Günlükler ve geçici dosyalar
+npm-debug.log*
+*.log
+*.tmp
+.DS_Store
