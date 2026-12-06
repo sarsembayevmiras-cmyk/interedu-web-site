@@ -1,0 +1,3 @@
+# Yayından önce tüm site arama motorlarına kapalı. Yayın görevinde değiştirilecek.
+User-agent: *
+Disallow: /

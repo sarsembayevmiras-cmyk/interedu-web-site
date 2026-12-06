@@ -43,3 +43,27 @@ yarn-error.log*
 
 # OS metadata
 .DS_Store
+
+# --- GÖREV 001 eklemeleri (mevcut kurallar korunmuştur) ---
+# Yeni SEO sitesi (website/) bağımlılık ve derleme çıktıları; ayrıntı website/.gitignore
+/website/node_modules/
+/website/dist/
+/website/.astro/
+
+# Yerel veritabanları ve yedekler (gerçek veri depoya girmez; drizzle/*.sql migration'ları etkilenmez)
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.db
+*.db-journal
+*.bak
+*.dump
+/backups/
+
+# Gerçek müşteri ve öğrenci belgeleri
+/customer-documents/
+/uploads/
+
+# Geçici dosyalar
+*.tmp
+*.temp
