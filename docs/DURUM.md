@@ -1,7 +1,7 @@
 # Inter Edu — Proje Durumu
 
-**Son güncelleme:** 04.12.2026
-**Güncelleyen:** Claude Code (GÖREV 001)
+**Son güncelleme:** 08.12.2026
+**Güncelleyen:** Claude Code (GÖREV 001 kapanışı)
 
 ## 1. Onay ve kararlar
 
@@ -13,15 +13,19 @@
   3. **`PUBLIC_SITE_BRIDGE_KEY`:** Canlı ortamda tanımlı olup olmadığı form entegrasyonu aşamasında kontrol edilecek. Değeri paylaşılmaz.
   4. **Hukuk:** Yayından önce Kazakistan'da uzman hukukçu belirlenecek. Hukuki uygunluk doğrulanmadan yeni siteden gerçek müşteri verisi toplanmaz.
 - **04.12.2026 — CRM izolasyon ayarları:** Proje sahibi, Claude'un önerdiği iki CRM ayar değişikliğini (`app/globals.css` içinde iki `@source not` satırı; `eslint.config.mjs` içinde `"website/**"`) ChatGPT sohbetinde açıkça **onaylamıştır**. Uygulama ve testler: §6, §9.
+- **GÖREV 001 kabulü:** ChatGPT nihai teknik denetimi **ONAY**; proje sahibi kararı **KABUL EDİLDİ** (onaylanan son commit `558628e6270a15320a754a17382c829a673af702`). PR #1, proje sahibi tarafından **06.12.2026**'da `main` dalına birleştirildi.
 
-## 2. Aktif görev
+## 2. Görev durumu
 
 | | |
 | --- | --- |
 | Görev | GÖREV 001 — Proje Belgeleri, Teknik Değerlendirme ve Başlangıç İskeleti |
 | Çalışma dalı | `gorev/001-proje-baslangici` |
 | PR | #1 |
-| Durum | **İncelemeye hazır** (ChatGPT denetimi ve proje sahibinin kabulü bekleniyor) |
+| Durum | **Tamamlandı** — teknik onay + proje sahibi kabulü |
+| Birleştirme | 06.12.2026, proje sahibi; merge commit `88d239939e485b919e340e2af82daeafecad9f71` (ebeveynler: `7cc334f` ve onaylanan `558628e`). `main` içeriği `558628e` ile birebir aynı. |
+| Issue | GÖREV 001 için GitHub Issue açılmamıştı; kapatılacak Issue yok. |
+| Sonraki görev | GÖREV 002 — İçerik modeli ve ortak sayfa düzeni (ChatGPT talimatı bekleniyor; başlanmadı) |
 
 ## 3. Depo durumu
 
@@ -146,8 +150,18 @@ Ortam: Windows 11, Node 22.14.0, pnpm 11.25.0 (corepack), npm 10.9.2, Chrome (he
 - [x] `README.md` (kök) ek bölüm + `website/README.md`
 - [x] `.gitignore`: yeni kurallar eklendi, mevcutlar korundu; `website/.gitignore`
 - [x] CRM izolasyonu: onaylı iki ayar (`app/globals.css`, `eslint.config.mjs`) ve testleri
+- [x] ChatGPT nihai denetimi (ONAY), proje sahibi kabulü, PR #1 birleştirmesi (06.12.2026)
 - [ ] Yönetim paneli: sonraki görevler (§7)
 
 ## 12. Sıradaki çalışma
 
-ChatGPT'nin PR #1 denetimi ve proje sahibinin kabulü. Birleştirmeden sonra ChatGPT GÖREV 002'yi yazar (öneri: §8 madde 1).
+GÖREV 001 tamamlandı. ChatGPT GÖREV 002'yi (İçerik modeli ve ortak sayfa düzeni; §8 madde 1) yazacak; talimat gelmeden başlanmaz.
+
+**GÖREV 002 ve sonrasına devredilen teknik riskler:**
+1. **Astro güvenlik bildirimleri** (§10): düzeltilmiş Astro sürümü Node `>=22.23.4` istiyor. GÖREV 002'de Node + Astro 7.4.x yükseltmesi önerilir.
+2. **Önceden var olan CRM lint hataları:** 29 hata / 9 uyarı (CRM kaynak kodunda; GÖREV 001'de dokunulmadı).
+3. **CRM canlı sürümü (Sites) GitHub'dan bağımsız:** `main`'e giren CRM ayar değişiklikleri Sites'a ayrıca aktarılmalı (yalnız geliştirme aracı ayarları; çalışmayı etkilemez).
+4. **`PUBLIC_SITE_BRIDGE_KEY` doğrulanmadı** (karar 3, form görevinde).
+5. **Kişisel veri / hukuk** (karar 4): hukukçu onayı olmadan gerçek müşteri verisi toplanmaz; `lib/initial-students.ts` kaynak kodda kişisel veri içeriyor.
+6. **İçerik:** başlangıç metinleri geçici taslak; katalog verisi ve görsel lisansları doğrulanmadı. Domain yok (sitemap, hreflang, `site` ayarı).
+7. **Doğrulama sınırı:** ChatGPT testleri kendisi çalıştıramıyor; GitHub Actions ile otomatik test önerisi ayrı görev olarak bekliyor.
