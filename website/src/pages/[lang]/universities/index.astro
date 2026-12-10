@@ -1,0 +1,41 @@
+---
+import Base from "../../../layouts/Base.astro";
+import Card from "../../../components/Card.astro";
+import { LANGS, alternates, paths, t, type Lang } from "../../../i18n/index.ts";
+import { countryOf, getSiteData } from "../../../lib/content.ts";
+
+export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang } }));
+
+const lang = Astro.params.lang as Lang;
+const ui = t(lang);
+const d = await getSiteData();
+const sectionAlternates = alternates(Object.fromEntries(LANGS.map((l) => [l, paths.universities(l)])), paths.home);
+---
+
+<Base
+  lang={lang}
+  title={ui.universities}
+  description={ui.universitiesLead}
+  alternates={sectionAlternates}
+  breadcrumbs={[{ label: ui.universities }]}
+>
+  <h1>{ui.universities}</h1>
+  <p class="lead">{ui.universitiesLead}</p>
+  <ul class="grid">
+    {
+      d.universities.map((u) => (
+        <li>
+          <Card
+            level={2}
+            href={paths.university(lang, u.data.slug)}
+            title={u.data.name}
+            meta={`${countryOf(d, u).data.title[lang]} · ${u.data.city[lang]}`}
+            badge={u.data.status === "draft" ? ui.draftBadge : undefined}
+          >
+            <p>{ui.typeNames[u.data.type]}</p>
+          </Card>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

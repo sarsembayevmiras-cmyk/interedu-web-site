@@ -1,0 +1,173 @@
+---
+import Base from "../../../layouts/Base.astro";
+import Card from "../../../components/Card.astro";
+import SourceList from "../../../components/SourceList.astro";
+import { LANGS, formatDate, formatMoney, paths, sameSlugAlternates, t, type Lang } from "../../../i18n/index.ts";
+import { articlesAbout, countryOf, getSiteData, programsOf, type University } from "../../../lib/content.ts";
+import { refId } from "../../../lib/integrity.ts";
+
+export async function getStaticPaths() {
+  const d = await getSiteData();
+  return LANGS.flatMap((lang) => d.universities.map((u) => ({ params: { lang, slug: u.data.slug }, props: { u } })));
+}
+
+const lang = Astro.params.lang as Lang;
+const { u } = Astro.props as { u: University };
+const ui = t(lang);
+const d = await getSiteData();
+const country = countryOf(d, u);
+const programs = programsOf(d, u);
+const articles = articlesAbout(d, lang, (a) => a.data.universities.some((r) => refId(r) === u.id));
+const list = (xs: string[]) => xs.join(", ");
+---
+
+<Base
+  lang={lang}
+  title={u.data.seo.title[lang]}
+  description={u.data.seo.description[lang]}
+  alternates={sameSlugAlternates(paths.university, u.data.slug)}
+  breadcrumbs={[{ label: ui.universities, href: paths.universities(lang) }, { label: u.data.name }]}
+  draft={u.data.status === "draft"}
+>
+  <h1>{u.data.name}</h1>
+  <p class="lead">{u.data.description[lang]}</p>
+
+  {
+    u.data.image && (
+      <figure class="uni-figure">
+        <img src={u.data.image.src} alt={u.data.image.alt[lang]} width="1200" height="675" />
+        <figcaption>
+          {ui.photo}: {u.data.image.credit} ({u.data.image.license})
+        </figcaption>
+      </figure>
+    )
+  }
+
+  <dl class="facts">
+    <dt>{ui.country}</dt>
+    <dd><a href={paths.country(lang, country.data.slug)}>{country.data.title[lang]}</a></dd>
+    <dt>{ui.city}</dt>
+    <dd>{u.data.city[lang]}</dd>
+    <dt>{ui.type}</dt>
+    <dd>{ui.typeNames[u.data.type]}</dd>
+    <dt>{ui.languages}</dt>
+    <dd>{list(u.data.languages.map((l) => ui.languageNames[l]))}</dd>
+    <dt>{ui.levels}</dt>
+    <dd>{list(u.data.levels.map((l) => ui.levelNames[l]))}</dd>
+    <dt>{ui.website}</dt>
+    <dd><a href={u.data.website} rel="noopener">{new URL(u.data.website).hostname}</a></dd>
+  </dl>
+
+  <section aria-labelledby="uni-programs">
+    <h2 id="uni-programs">{ui.programs}</h2>
+    {programs.length === 0 && <p>{ui.noPrograms}</p>}
+    <div class="programs">
+      {
+        programs.map((p) => (
+          <article class="program" id={`program-${p.id}`}>
+            <h3>{p.data.field[lang]}</h3>
+            {p.data.status === "draft" && <p class="program__draft">{ui.draftBadge}</p>}
+            <dl class="facts">
+              <dt>{ui.level}</dt>
+              <dd>{ui.levelNames[p.data.level]}</dd>
+              <dt>{ui.language}</dt>
+              <dd>{ui.languageNames[p.data.language]}</dd>
+              <dt>{ui.duration}</dt>
+              <dd>{p.data.duration[lang]}</dd>
+              <dt>{ui.tuition}</dt>
+              <dd>
+                {p.data.tuition
+                  ? `${formatMoney(lang, p.data.tuition.amount, p.data.tuition.currency)} ${ui.periodNames[p.data.tuition.period]}`
+                  : ui.tuitionUnknown}
+              </dd>
+              {p.data.academicYear && (
+                <>
+                  <dt>{ui.academicYear}</dt>
+                  <dd>{p.data.academicYear}</dd>
+                </>
+              )}
+              <dt>{ui.scholarship}</dt>
+              <dd>{p.data.scholarship ? p.data.scholarship[lang] : ui.scholarshipUnknown}</dd>
+              {p.data.requirements && (
+                <>
+                  <dt>{ui.requirements}</dt>
+                  <dd>{p.data.requirements[lang]}</dd>
+                </>
+              )}
+              {p.data.dates.length > 0 && (
+                <>
+                  <dt>{ui.dates}</dt>
+                  <dd>
+                    <ul class="program__dates">
+                      {p.data.dates.map((x) => (
+                        <li>
+                          {x.label[lang]}: {formatDate(lang, x.date)}
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </>
+              )}
+            </dl>
+            <SourceList lang={lang} sources={[p.data.source]} verifiedAt={p.data.verifiedAt} level={4} />
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  {
+    articles.length > 0 && (
+      <section aria-labelledby="uni-articles">
+        <h2 id="uni-articles">{ui.relatedArticles}</h2>
+        <ul class="grid">
+          {articles.map((a) => (
+            <li>
+              <Card href={paths.article(lang, a.data.slug)} title={a.data.title} meta={ui.categoryNames[a.data.category]}>
+                <p>{a.data.summary}</p>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <SourceList lang={lang} sources={u.data.sources} verifiedAt={u.data.verifiedAt} />
+</Base>
+
+<style>
+  .facts {
+    max-width: var(--ie-prose);
+  }
+  .uni-figure {
+    margin: 0 0 var(--ie-space-6);
+  }
+  .uni-figure figcaption {
+    font-size: var(--ie-text-sm);
+    color: var(--ie-muted);
+  }
+  .programs {
+    display: grid;
+    gap: var(--ie-space-4);
+  }
+  .program {
+    border: 1px solid var(--ie-border);
+    border-radius: var(--ie-radius-lg);
+    padding: var(--ie-space-4) var(--ie-space-6);
+    background: var(--ie-surface);
+  }
+  .program h3 {
+    margin-top: 0;
+  }
+  .program__draft {
+    display: inline-block;
+    padding: 0 var(--ie-space-2);
+    border-left: 4px solid var(--ie-warm);
+    background: var(--ie-warm-bg);
+  }
+  .program__dates {
+    margin: 0;
+    padding-left: var(--ie-space-4);
+  }
+</style>

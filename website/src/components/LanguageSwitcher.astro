@@ -1,0 +1,45 @@
+---
+// Dil geçişi. Bağlantılar aynı içeriğin diğer dildeki sürümüne gider; çeviri yoksa o dilin üst sayfasına.
+import { t, type Alternate, type Lang } from "../i18n/index.ts";
+interface Props {
+  lang: Lang;
+  alternates: Alternate[];
+}
+const { lang, alternates } = Astro.props;
+---
+
+<nav class="lang-switch" aria-label={t(lang).langNav}>
+  {
+    alternates.map((a) => (
+      <a href={a.href} hreflang={a.lang} lang={a.lang} aria-current={a.lang === lang ? "page" : undefined}>
+        {t(a.lang).langName}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .lang-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ie-space-2);
+  }
+  .lang-switch a {
+    color: var(--ie-muted);
+    text-decoration: none;
+    padding: var(--ie-space-1) var(--ie-space-2);
+    border-radius: var(--ie-radius);
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+  }
+  .lang-switch a:hover {
+    color: var(--ie-navy);
+  }
+  /* #0a47c2 / #e9f2ff: 6.9:1 (WCAG AA) */
+  .lang-switch a[aria-current="page"] {
+    color: var(--ie-blue-text);
+    background: var(--ie-surface-strong);
+    font-weight: 600;
+  }
+</style>

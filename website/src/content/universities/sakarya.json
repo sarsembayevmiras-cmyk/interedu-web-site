@@ -1,0 +1,23 @@
+{
+  "slug": "sakarya",
+  "name": "Sakarya Üniversitesi",
+  "country": "turkey",
+  "city": { "kk": "Сакарья", "ru": "Сакарья" },
+  "type": "state",
+  "languages": ["tr"],
+  "levels": ["bachelor", "master", "phd"],
+  "website": "https://www.sakarya.edu.tr/",
+  "description": {
+    "kk": "Сакарья қаласындағы мемлекеттік университет. Шетелдік студенттерге арналған қабылдау ақпараты университеттің халықаралық қабылдау бетінде жарияланады.",
+    "ru": "Государственный университет в городе Сакарья. Информация о приёме иностранных студентов публикуется на странице международного приёма университета."
+  },
+  "seo": {
+    "title": { "kk": "Sakarya Üniversitesi — Түркиядағы мемлекеттік университет", "ru": "Sakarya Üniversitesi — государственный университет Турции" },
+    "description": {
+      "kk": "Sakarya Üniversitesi туралы: қаласы, оқу деңгейлері, бағдарламалар және ресми дереккөздер.",
+      "ru": "О Sakarya Üniversitesi: город, уровни обучения, программы и официальные источники."
+    }
+  },
+  "sources": [{ "title": "Sakarya University — International Admissions", "url": "https://studyatsau.sakarya.edu.tr/en" }],
+  "status": "published"
+}

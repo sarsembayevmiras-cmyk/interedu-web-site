@@ -1,0 +1,18 @@
+---
+// Taslak sayfalarda görünen uyarı. Taslaklar yalnız yerel önizlemede derlenir.
+import { t, type Lang } from "../i18n/index.ts";
+interface Props {
+  lang: Lang;
+}
+const ui = t(Astro.props.lang);
+---
+
+<p class="draft-notice" role="note"><strong>{ui.draftBadge}.</strong> {ui.draftNotice}</p>
+
+<style>
+  .draft-notice {
+    padding: var(--ie-space-3) var(--ie-space-4);
+    border-left: 4px solid var(--ie-warm);
+    background: var(--ie-warm-bg);
+  }
+</style>

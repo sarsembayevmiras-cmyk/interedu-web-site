@@ -33,10 +33,10 @@ pnpm build
 | | CRM (корень) | Сайт (`website/`) |
 | --- | --- | --- |
 | Менеджер пакетов | pnpm 11.25.0 | npm (входит в Node.js) |
-| Node.js | >=22.13.0 | >=22.13.0 |
+| Node.js | >=22.13.0 | >=22.23.4 (рекомендуется 22.23.5, см. `website/.node-version`) |
 | Установка | `pnpm install --frozen-lockfile` | `cd website && npm ci` |
 | Разработка | `pnpm dev` (http://localhost:5173) | `npm run dev` (http://127.0.0.1:4321) |
 | Сборка | `pnpm build` | `npm run build` → `website/dist/` |
-| Проверка | `pnpm lint` | `npm test` (проверка типов + сборка + smoke-тест) |
+| Проверка | `pnpm lint` | `npm test` (типы, модульные тесты, сборка, проверка ссылок и черновиков) |
 
 Подробнее: [`website/README.md`](website/README.md). Описание проекта и текущий статус: [`docs/PROJE.md`](docs/PROJE.md), [`docs/DURUM.md`](docs/DURUM.md).

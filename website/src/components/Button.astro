@@ -1,0 +1,39 @@
+---
+// Bağlantı biçiminde buton. Site JavaScript kullanmadığı için tüm eylemler bağlantıdır.
+interface Props {
+  href: string;
+  variant?: "primary" | "secondary";
+}
+const { href, variant = "primary" } = Astro.props;
+---
+
+<a class:list={["btn", `btn--${variant}`]} href={href}><slot /></a>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: var(--ie-space-2) var(--ie-space-6);
+    border-radius: var(--ie-radius);
+    font-weight: 600;
+    text-decoration: none;
+    border: 2px solid var(--ie-blue-text);
+  }
+  .btn--primary {
+    background: var(--ie-blue-text);
+    color: var(--ie-on-dark);
+  }
+  .btn--primary:hover {
+    background: var(--ie-navy);
+    border-color: var(--ie-navy);
+  }
+  .btn--secondary {
+    background: var(--ie-bg);
+    color: var(--ie-blue-text);
+  }
+  .btn--secondary:hover {
+    background: var(--ie-surface-strong);
+  }
+</style>

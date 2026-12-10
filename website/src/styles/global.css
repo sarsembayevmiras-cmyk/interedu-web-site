@@ -1,0 +1,157 @@
+/*
+ * Inter Edu — ortak tasarım değişkenleri (token) ve temel stiller.
+ * Palet PROJE.md §7: koyu mavi temel, beyaz zemin, parlak mavi ve sıcak vurgu.
+ * Not: Palet geçicidir; marka dosyaları (logo, yazı tipi) gelince güncellenecek. Ücretli yazı tipi yok.
+ * Metin renk çiftlerinin kontrastı tests/contrast.test.ts ile denetlenir (WCAG AA ≥ 4.5:1).
+ */
+:root {
+  /* Renkler */
+  --ie-navy: #0b2d6b; /* ana metin, başlıklar, koyu zemin */
+  --ie-blue: #1e6bff; /* vurgu: odak çerçevesi, ikon, kenarlık (metin için değil) */
+  --ie-blue-text: #0a47c2; /* bağlantı ve birincil buton zemini (metin kontrastı yeterli) */
+  --ie-warm: #ffb547; /* sıcak vurgu: yalnız kenarlık/şerit (metin için değil) */
+  --ie-warm-bg: #fff8ec;
+  --ie-bg: #ffffff;
+  --ie-surface: #f4f8ff;
+  --ie-surface-strong: #e9f2ff;
+  --ie-border: #dce7f8;
+  --ie-muted: #536b91; /* ikincil metin */
+  --ie-on-dark: #ffffff;
+
+  /* Yazı */
+  --ie-font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  --ie-text-sm: 0.875rem;
+  --ie-text-base: 1rem;
+  --ie-text-lg: 1.125rem;
+  --ie-text-xl: clamp(1.25rem, 2.5vw, 1.5rem);
+  --ie-text-2xl: clamp(1.5rem, 4vw, 2rem);
+  --ie-text-3xl: clamp(1.875rem, 6vw, 2.75rem);
+  --ie-leading: 1.6;
+
+  /* Boşluk, köşe, genişlik */
+  --ie-space-1: 0.25rem;
+  --ie-space-2: 0.5rem;
+  --ie-space-3: 0.75rem;
+  --ie-space-4: 1rem;
+  --ie-space-6: 1.5rem;
+  --ie-space-8: 2rem;
+  --ie-space-12: 3rem;
+  --ie-radius: 0.5rem;
+  --ie-radius-lg: 1rem;
+  --ie-content: 72rem;
+  --ie-prose: 44rem;
+  --ie-gutter: clamp(1rem, 4vw, 3rem);
+
+  /* Odak */
+  --ie-focus: 3px solid var(--ie-blue);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--ie-font);
+  font-size: var(--ie-text-base);
+  line-height: var(--ie-leading);
+  color: var(--ie-navy);
+  background: var(--ie-bg);
+  overflow-wrap: break-word;
+}
+main {
+  flex: 1;
+}
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 0 0 var(--ie-space-4);
+}
+h1 {
+  font-size: var(--ie-text-3xl);
+  letter-spacing: -0.02em;
+}
+h2 {
+  font-size: var(--ie-text-2xl);
+  margin-top: var(--ie-space-8);
+}
+h3 {
+  font-size: var(--ie-text-xl);
+}
+p,
+ul,
+ol,
+dl {
+  margin: 0 0 var(--ie-space-4);
+}
+a {
+  color: var(--ie-blue-text);
+  text-underline-offset: 0.15em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: var(--ie-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+.lead {
+  font-size: var(--ie-text-lg);
+  color: var(--ie-muted);
+  max-width: var(--ie-prose);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.grid {
+  display: grid;
+  gap: var(--ie-space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  padding: 0;
+  list-style: none;
+}
+.facts {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) 1fr;
+  gap: var(--ie-space-2) var(--ie-space-4);
+}
+.facts dt {
+  color: var(--ie-muted);
+}
+.facts dd {
+  margin: 0;
+}
+@media (max-width: 30rem) {
+  .facts {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .facts dd {
+    margin-bottom: var(--ie-space-2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

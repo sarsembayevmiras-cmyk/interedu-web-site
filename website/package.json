@@ -4,18 +4,22 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.13.0"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "build:drafts": "node scripts/build-drafts.mjs",
+    "preview:drafts": "astro preview --outDir dist-drafts",
     "check": "astro check",
+    "test:unit": "node --test \"tests/*.test.ts\"",
     "smoke": "node scripts/smoke-test.mjs",
-    "test": "astro check && astro build && node scripts/smoke-test.mjs"
+    "site-test": "node scripts/site-test.mjs dist",
+    "test": "astro check && node --test \"tests/*.test.ts\" && astro build && node scripts/smoke-test.mjs && node scripts/site-test.mjs dist && node scripts/build-drafts.mjs && node scripts/site-test.mjs dist-drafts"
   },
   "dependencies": {
-    "astro": "7.3.8"
+    "astro": "7.4.14"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

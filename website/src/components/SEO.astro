@@ -1,0 +1,34 @@
+---
+// <head> içindeki SEO etiketleri.
+// Yayından önce: her sayfada noindex (robots.txt de kapalı). Domain yokken (astro.config `site` tanımsız)
+// canonical ve hreflang üretilmez; sahte adres yazılmaz. `site` tanımlanınca otomatik eklenir.
+import type { Alternate, Lang } from "../i18n/index.ts";
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Geçerli sayfanın yolu (ör. /kk/turkey/). */
+  path: string;
+  alternates: Alternate[];
+}
+const { lang, title, description, path, alternates } = Astro.props;
+const site = Astro.site;
+const exact = alternates.filter((a) => a.exact);
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<!-- Yayından önce arama motorlarına kapalı. Yayın görevinde kaldırılacak. -->
+<meta name="robots" content="noindex, nofollow" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content={lang === "kk" ? "kk_KZ" : "ru_RU"} />
+<meta property="og:site_name" content="Inter Edu" />
+{site && <link rel="canonical" href={new URL(path, site).href} />}
+{site && exact.map((a) => <link rel="alternate" hreflang={a.lang} href={new URL(a.href, site).href} />)}
+{
+  site && exact.some((a) => a.lang === "kk") && (
+    <link rel="alternate" hreflang="x-default" href={new URL(exact.find((a) => a.lang === "kk")!.href, site).href} />
+  )
+}

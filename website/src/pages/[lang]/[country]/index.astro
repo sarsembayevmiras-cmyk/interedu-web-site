@@ -1,0 +1,80 @@
+---
+import Base from "../../../layouts/Base.astro";
+import Card from "../../../components/Card.astro";
+import SourceList from "../../../components/SourceList.astro";
+import { LANGS, paths, sameSlugAlternates, t, type Lang } from "../../../i18n/index.ts";
+import { articlesAbout, getSiteData, universitiesIn, type Country } from "../../../lib/content.ts";
+import { refId } from "../../../lib/integrity.ts";
+
+export async function getStaticPaths() {
+  const d = await getSiteData();
+  return LANGS.flatMap((lang) => d.countries.map((c) => ({ params: { lang, country: c.data.slug }, props: { c } })));
+}
+
+const lang = Astro.params.lang as Lang;
+const { c } = Astro.props as { c: Country };
+const ui = t(lang);
+const d = await getSiteData();
+const universities = universitiesIn(d, c);
+const articles = articlesAbout(d, lang, (a) => a.data.countries.some((r) => refId(r) === c.id));
+---
+
+<Base
+  lang={lang}
+  title={c.data.seo.title[lang]}
+  description={c.data.seo.description[lang]}
+  alternates={sameSlugAlternates(paths.country, c.data.slug)}
+  breadcrumbs={[{ label: c.data.title[lang] }]}
+  draft={c.data.status === "draft"}
+>
+  <h1>{c.data.title[lang]}</h1>
+  <p class="lead">{c.data.description[lang]}</p>
+
+  <h2>{ui.educationSystem}</h2>
+  <p class="prose">{c.data.educationSystem[lang]}</p>
+
+  <h2>{ui.admissionRequirements}</h2>
+  <p class="prose">{c.data.admissionRequirements[lang]}</p>
+
+  {
+    universities.length > 0 && (
+      <section aria-labelledby="country-universities">
+        <h2 id="country-universities">{ui.universities}</h2>
+        <ul class="grid">
+          {universities.map((u) => (
+            <li>
+              <Card href={paths.university(lang, u.data.slug)} title={u.data.name} meta={u.data.city[lang]}>
+                <p>{ui.typeNames[u.data.type]}</p>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    articles.length > 0 && (
+      <section aria-labelledby="country-articles">
+        <h2 id="country-articles">{ui.relatedArticles}</h2>
+        <ul class="grid">
+          {articles.map((a) => (
+            <li>
+              <Card href={paths.article(lang, a.data.slug)} title={a.data.title} meta={ui.categoryNames[a.data.category]}>
+                <p>{a.data.summary}</p>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <SourceList lang={lang} sources={c.data.sources} verifiedAt={c.data.verifiedAt} />
+</Base>
+
+<style>
+  .prose {
+    max-width: var(--ie-prose);
+  }
+</style>
