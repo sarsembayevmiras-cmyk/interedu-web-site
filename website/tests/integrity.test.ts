@@ -90,3 +90,24 @@ test("makalenin dili ile klasörü uyuşmalı", () => {
   d.articles[0].data.lang = "ru";
   has(checkIntegrity(d), "klasöründe");
 });
+
+test("bölüm (sections) adı yalnız izin verilen listeden olabilir", () => {
+  const d = base();
+  d.sections = [
+    { id: "why", data: { status: "draft" } },
+    { id: "hero", data: { status: "published" } },
+  ];
+  assert.deepEqual(checkIntegrity(d), []);
+  d.sections.push({ id: "pricing", data: { status: "draft" } });
+  has(checkIntegrity(d), "bilinmeyen bölüm adı");
+});
+
+test("öğrenci hikâyeleri yayın izni belgelenmeden yayınlanamaz; taslak olabilir", () => {
+  const d = base();
+  d.sections = [{ id: "stories", data: { status: "draft" } }];
+  assert.deepEqual(checkIntegrity(d), []);
+  d.sections = [{ id: "stories", data: { status: "published" } }];
+  has(checkIntegrity(d), "yayın izni");
+  d.sections = [{ id: "stories", data: { status: "published", consentDocumented: true } }];
+  assert.deepEqual(checkIntegrity(d), []);
+});

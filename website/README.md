@@ -35,8 +35,8 @@ npm run dev        # geliştirme sunucusu (taslaklar dahil): http://127.0.0.1:43
 | Adres | İçerik |
 | --- | --- |
 | `/` | Varsayılan dile (`/kk/`) yönlendirir |
-| `/kk/`, `/ru/` | Başlangıç sayfası (nihai ana sayfa sonraki görevde) |
-| `/{dil}/{ülke}/` | Ülke sayfası (ör. `/kk/turkey/`, `/ru/china/`) |
+| `/kk/`, `/ru/` | Ana sayfa: giriş (hero), yönler, Neden Inter Edu, süreç, öne çıkan üniversiteler, öğrenci hikâyeleri (yalnız izinli), SSS, son makaleler, başvuru çağrısı (CTA). İçeriği olmayan bölüm gösterilmez |
+| `/{dil}/{ülke}/` | Ülke sayfası (ör. `/kk/turkey/`, `/ru/china/`): eğitim sistemi ve seviyeler, başvuru şartları, süreç, üniversiteler, burs/maliyet, SSS, ilgili makaleler, kaynaklar, CTA |
 | `/{dil}/universities/` | Üniversite listesi |
 | `/{dil}/universities/{slug}/` | Üniversite ve programları (ör. `/ru/universities/sakarya/`) |
 | `/{dil}/articles/` | Makale listesi |
@@ -52,6 +52,7 @@ npm run dev        # geliştirme sunucusu (taslaklar dahil): http://127.0.0.1:43
 | Üniversite | `src/content/universities/<kimlik>.json` | `"country": "turkey"` → ülkenin kimliği |
 | Program | `src/content/programs/<kimlik>.json` | `"university": "sakarya"` → üniversitenin kimliği |
 | Makale | `src/content/articles/kk/<ad>.md`, `.../ru/<ad>.md` | Her dil ayrı dosya; **aynı `translationKey`** ile eşleşir |
+| Ana sayfa bölümü (pazarlama metni) | `src/content/sections/<bölüm>.json` | Dosya adı: `hero`, `why`, `process`, `faq`, `stories`, `cta`. Başlık, giriş, öğeler (`title` + `text`) iki dilde |
 
 - **Kimlik** dosya adıdır (uzantısız). İlişkiler kimlikle kurulur; `slug` yalnız sayfa adresidir.
 - **Durum:** `"status": "draft"` (taslak) veya `"published"` (yayında). Taslaklar `npm run build` çıktısına (`dist/`) hiç girmez: sayfası, menü bağlantısı, kartı, başlığı yoktur. Yalnız `npm run dev` ve `npm run build:drafts` ile görünür.
@@ -59,11 +60,16 @@ npm run dev        # geliştirme sunucusu (taslaklar dahil): http://127.0.0.1:43
 - Yayındaki kayıt taslak bir kayda bağlanamaz (ör. yayındaki üniversitenin ülkesi de yayında olmalı); bağlanırsa derleme durur.
 - Bir koleksiyonda yayında kayıt yoksa liste sayfası "hazırlanıyor" açıklaması gösterir; menüde o ülkenin bağlantısı çıkmaz.
 
+- **Ülke sayfasının ek alanları:** `process` (süreç adımları), `faq` (soru = `title`, yanıt = `text`), `scholarships` ve `costs` (yalnız resmî kaynaktan doğrulanmış genel bilgi; yazılmazsa sayfada "hazırlanıyor" görünür, rakam uydurulmaz). Üniversitede `"featured": true` → ana sayfada öne çıkar.
+- **Pazarlama metinleri** (`sections/`): yayın için proje sahibinin onay tarihi `approvedAt` zorunludur; onaysız metin `draft` kalır ve yayın derlemesinde o bölüm hiç görünmez. Taslak önizlemede "Мәтін жобасы / Черновик текста" işaretiyle görünür. Şirket hakkında olgusal iddia (kuruluş yılı, öğrenci sayısı) kanıtlanmadan yazılmaz (PROJE.md §4).
+- **Öğrenci hikâyeleri** (`sections/stories.json`): yalnız öğrencinin yazılı yayın izniyle; yayında `"consentDocumented": true` zorunlu. Dosya yoksa bölüm gösterilmez.
+- **Başvuru çağrısı (CTA):** gerçek form henüz yok. CTA formun açılmadığını açıkça yazar ve yalnız çalışan sayfalara (üniversiteler, makaleler) bağlantı verir; form, girdi alanı, `href="#"` veya sahte "gönderildi" mesajı yoktur (site testi denetler).
+
 ### İçeriği yayına alma (doğrulama süreci)
 
 1. **Taslak hazırlanır:** `"status": "draft"`, `verifiedAt` yok. `npm run dev` veya `npm run build:drafts && npm run preview:drafts` ile "Жоба / Черновик" uyarısıyla önizlenir.
 2. **Kaynak kontrolü:** Her bilgi `sources` içindeki resmî sayfayla (üniversite, bakanlık, resmî burs portalı) karşılaştırılır. Kaynakta olmayan bilgi silinir; ücret, burs, sıralama veya garanti uydurulmaz.
-3. **Proje sahibi onayı:** Miras metni ve kaynakları kontrol edip yayına uygun olduğunu yazılı olarak (PR yorumunda) onaylar.
+3. **Proje sahibi onayı:** Miras metni ve kaynakları kontrol edip yayına uygun olduğunu yazılı olarak (PR yorumunda) onaylar. Pazarlama metinleri (`sections/`) için akış: ChatGPT taslağı → Miras onayı → `approvedAt`.
 4. **Yayına alma:** Aynı PR'da `"status": "published"` ve `"verifiedAt": "<kontrol tarihi>"` yazılır. İlişkili kayıtlar (ör. üniversite → ülke, makale → üniversite) da yayında olmalı; değilse derleme hangi bağlantının sorunlu olduğunu söyler.
 5. **Doğrulama:** `npm test` geçmeli; PR ChatGPT denetiminden ve proje sahibi kabulünden sonra birleştirilir.
 6. **Güncellik:** Bilgi değiştiğinde (yeni akademik yıl, kural değişikliği) kaynak yeniden kontrol edilir ve `verifiedAt` güncellenir.
@@ -84,7 +90,8 @@ website/
   src/i18n/                 Arayüz metinleri (ui.json) ve dil yardımcıları (adresler, dil eşleştirmesi)
   src/styles/global.css     Ortak tasarım değişkenleri (renk, yazı, boşluk, odak)
   src/components/           Header, Footer, Navigation, LanguageSwitcher, Container, Breadcrumbs,
-                            Button, Card, SEO, SourceList, DraftNotice
+                            Button, Card, SEO, SourceList, DraftNotice,
+                            Section, Steps, Faq, FeatureGrid, Cta (ana sayfa ve ülke sayfası ortak bölümleri)
   src/layouts/Base.astro    Ortak sayfa düzeni
   src/pages/                Sayfalar ([lang]/…, 404, kök yönlendirme)
   public/                   Doğrudan sunulan dosyalar (robots.txt, favicon)
@@ -99,6 +106,7 @@ website/
 
 - Site yayından önce **arama motorlarına kapalıdır** (`noindex` ve `robots.txt`). Yayın görevinde açılacak.
 - Domain henüz alınmadı. Alınınca `astro.config.mjs` içindeki `site` ayarı doldurulacak; canonical ve hreflang etiketleri o zaman otomatik üretilir (`src/components/SEO.astro`). Domain yokken sahte adres veya sitemap üretilmez.
-- Henüz form, CRM bağlantısı, analitik veya istemci JavaScript'i yok.
-- Örnek içerikler (2 ülke, 2 üniversite, 2 program, 2 makale × 2 dil, 1 taslak makale) doğrulanmadığı için **hepsi `draft`**'tır; yayın derlemesinde (`dist/`) içerik sayfası yoktur, yalnız ana sayfa, boş listeler ve 404 vardır. Önizleme: `npm run build:drafts && npm run preview:drafts`.
+- Henüz form, CRM bağlantısı, analitik veya istemci JavaScript'i yok. SSS `<details>` ile JavaScript'siz açılır.
+- Görsel yok: lisanslı fotoğraf gelene kadar tasarım yalnız renk, yazı ve düzenle kurulur. Görsel eklenirse alt metin ve lisans zorunludur.
+- Örnek içerikler (2 ülke, 2 üniversite, 2 program, 2 makale × 2 dil, 1 taslak makale) doğrulanmadığı için **hepsi `draft`**'tır; GÖREV 003'ün ana sayfa metinleri de onay beklediği için `draft`'tır. Yayın derlemesinde (`dist/`) içerik sayfası ve onaysız bölüm yoktur; ana sayfa yalnız başlangıç metnini, boş listeler ve 404 vardır. Önizleme: `npm run build:drafts && npm run preview:drafts`.
 - Gizli bilgiler (`.env`, API anahtarları) asla depoya eklenmez.

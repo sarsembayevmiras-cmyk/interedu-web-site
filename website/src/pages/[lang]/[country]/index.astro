@@ -1,9 +1,17 @@
 ---
+// Ülke sayfası (Türkiye, Çin): tek şablon, içerik src/content/countries/<ülke>.json.
+// Bölümler: giriş, eğitim sistemi ve seviyeler, başvuru şartları, süreç, üniversiteler, burs/maliyet,
+// SSS, ilgili makaleler, kaynaklar, CTA. Veri olmayan liste bölümleri gösterilmez; burs/maliyet doğrulanmadıysa
+// "hazırlanıyor" yazar (uydurma rakam yok).
 import Base from "../../../layouts/Base.astro";
 import Card from "../../../components/Card.astro";
+import Section from "../../../components/Section.astro";
+import Steps from "../../../components/Steps.astro";
+import Faq from "../../../components/Faq.astro";
+import Cta from "../../../components/Cta.astro";
 import SourceList from "../../../components/SourceList.astro";
 import { LANGS, paths, sameSlugAlternates, t, type Lang } from "../../../i18n/index.ts";
-import { articlesAbout, getSiteData, universitiesIn, type Country } from "../../../lib/content.ts";
+import { articlesAbout, getSiteData, levelsIn, universitiesIn, type Country } from "../../../lib/content.ts";
 import { refId } from "../../../lib/integrity.ts";
 
 export async function getStaticPaths() {
@@ -15,48 +23,98 @@ const lang = Astro.params.lang as Lang;
 const { c } = Astro.props as { c: Country };
 const ui = t(lang);
 const d = await getSiteData();
+const L = (x: { kk: string; ru: string }) => x[lang];
 const universities = universitiesIn(d, c);
+const levels = levelsIn(d, c);
 const articles = articlesAbout(d, lang, (a) => a.data.countries.some((r) => refId(r) === c.id));
+const items = (list: { title: { kk: string; ru: string }; text: { kk: string; ru: string } }[]) =>
+  list.map((i) => ({ title: L(i.title), text: L(i.text) }));
+const { cta } = d.sections;
 ---
 
 <Base
   lang={lang}
-  title={c.data.seo.title[lang]}
-  description={c.data.seo.description[lang]}
+  title={L(c.data.seo.title)}
+  description={L(c.data.seo.description)}
   alternates={sameSlugAlternates(paths.country, c.data.slug)}
-  breadcrumbs={[{ label: c.data.title[lang] }]}
+  breadcrumbs={[{ label: L(c.data.title) }]}
   draft={c.data.status === "draft"}
 >
-  <h1>{c.data.title[lang]}</h1>
-  <p class="lead">{c.data.description[lang]}</p>
+  <h1>{L(c.data.title)}</h1>
+  <p class="lead">{L(c.data.description)}</p>
 
-  <h2>{ui.educationSystem}</h2>
-  <p class="prose">{c.data.educationSystem[lang]}</p>
+  <nav class="toc" aria-label={ui.onThisPage}>
+    <ul>
+      <li><a href="#system">{ui.educationSystem}</a></li>
+      <li><a href="#admission">{ui.admissionRequirements}</a></li>
+      {c.data.process.length > 0 && <li><a href="#process">{ui.processTitle}</a></li>}
+      {universities.length > 0 && <li><a href="#universities">{ui.universities}</a></li>}
+      <li><a href="#funding">{ui.scholarshipsTitle}</a></li>
+      {c.data.faq.length > 0 && <li><a href="#faq">{ui.faqTitle}</a></li>}
+    </ul>
+  </nav>
 
-  <h2>{ui.admissionRequirements}</h2>
-  <p class="prose">{c.data.admissionRequirements[lang]}</p>
+  <Section id="system" lang={lang} title={ui.educationSystem}>
+    <p class="prose">{L(c.data.educationSystem)}</p>
+    {
+      levels.length > 0 && (
+        <>
+          <h3>{ui.levelsInCountry}</h3>
+          <ul class="chips">
+            {levels.map((l) => (
+              <li>{ui.levelNames[l]}</li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+  </Section>
+
+  <Section id="admission" lang={lang} title={ui.admissionRequirements}>
+    <p class="prose">{L(c.data.admissionRequirements)}</p>
+  </Section>
+
+  {
+    c.data.process.length > 0 && (
+      <Section id="process" lang={lang} title={ui.processTitle}>
+        <Steps steps={items(c.data.process)} />
+      </Section>
+    )
+  }
 
   {
     universities.length > 0 && (
-      <section aria-labelledby="country-universities">
-        <h2 id="country-universities">{ui.universities}</h2>
+      <Section id="universities" lang={lang} title={ui.universities}>
         <ul class="grid">
           {universities.map((u) => (
             <li>
-              <Card href={paths.university(lang, u.data.slug)} title={u.data.name} meta={u.data.city[lang]}>
+              <Card href={paths.university(lang, u.data.slug)} title={u.data.name} meta={L(u.data.city)}>
                 <p>{ui.typeNames[u.data.type]}</p>
               </Card>
             </li>
           ))}
         </ul>
-      </section>
+      </Section>
+    )
+  }
+
+  <Section id="funding" lang={lang} title={ui.scholarshipsTitle}>
+    {c.data.scholarships ? <p class="prose">{L(c.data.scholarships)}</p> : <p class="pending">{ui.pendingVerified}</p>}
+    <h3>{ui.costsTitle}</h3>
+    {c.data.costs ? <p class="prose">{L(c.data.costs)}</p> : <p class="pending">{ui.pendingVerified}</p>}
+  </Section>
+
+  {
+    c.data.faq.length > 0 && (
+      <Section id="faq" lang={lang} title={ui.faqTitle}>
+        <Faq items={items(c.data.faq)} />
+      </Section>
     )
   }
 
   {
     articles.length > 0 && (
-      <section aria-labelledby="country-articles">
-        <h2 id="country-articles">{ui.relatedArticles}</h2>
+      <Section id="articles" lang={lang} title={ui.relatedArticles}>
         <ul class="grid">
           {articles.map((a) => (
             <li>
@@ -66,15 +124,58 @@ const articles = articlesAbout(d, lang, (a) => a.data.countries.some((r) => refI
             </li>
           ))}
         </ul>
-      </section>
+      </Section>
     )
   }
 
   <SourceList lang={lang} sources={c.data.sources} verifiedAt={c.data.verifiedAt} />
+
+  {cta && <Cta lang={lang} title={L(cta.data.title)} intro={cta.data.intro && L(cta.data.intro)} draft={cta.data.status === "draft"} />}
 </Base>
 
 <style>
   .prose {
     max-width: var(--ie-prose);
+  }
+  .toc ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ie-space-2);
+    list-style: none;
+    padding: 0;
+    margin: var(--ie-space-6) 0;
+  }
+  .toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--ie-space-4);
+    border: 1px solid var(--ie-border);
+    border-radius: 999px;
+    background: var(--ie-surface);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .toc a:hover {
+    border-color: var(--ie-blue);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ie-space-2);
+    list-style: none;
+    padding: 0;
+  }
+  .chips li {
+    padding: var(--ie-space-1) var(--ie-space-3);
+    border-radius: 999px;
+    background: var(--ie-surface-strong);
+    font-weight: 500;
+  }
+  .pending {
+    max-width: var(--ie-prose);
+    padding: var(--ie-space-3) var(--ie-space-4);
+    border-left: 4px solid var(--ie-warm);
+    background: var(--ie-warm-bg);
   }
 </style>

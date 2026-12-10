@@ -1,101 +1,217 @@
 ---
+// Ana sayfa (GÖREV 003). Bölümler içerikten gelir:
+// - Pazarlama metinleri: src/content/sections/*.json (onaysızsa "draft" → yayın derlemesinde bölüm yok)
+// - Yönler, üniversiteler, makaleler: içerik koleksiyonları (yalnız görünür kayıtlar)
+// İçeriği olmayan bölüm gösterilmez; böylece yayın çıktısında taslağa bağlantı veya boş bölüm olmaz.
 import Base from "../../layouts/Base.astro";
+import Container from "../../components/Container.astro";
+import Section from "../../components/Section.astro";
+import FeatureGrid from "../../components/FeatureGrid.astro";
+import Steps from "../../components/Steps.astro";
+import Faq from "../../components/Faq.astro";
+import Cta from "../../components/Cta.astro";
 import Card from "../../components/Card.astro";
+import Button from "../../components/Button.astro";
 import { LANGS, alternates, paths, t, type Lang } from "../../i18n/index.ts";
-import { articlesIn, getSiteData } from "../../lib/content.ts";
+import { articlesIn, countryOf, featuredUniversities, getSiteData } from "../../lib/content.ts";
 
 export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang } }));
 
 const lang = Astro.params.lang as Lang;
 const ui = t(lang);
 const d = await getSiteData();
+const { hero, why, process, faq, stories, cta } = d.sections;
+const isDraft = (s?: { data: { status: string } }) => s?.data.status === "draft";
+const L = (x: { kk: string; ru: string }) => x[lang];
+const featured = featuredUniversities(d).slice(0, 6);
 const articles = articlesIn(d, lang).slice(0, 3);
 ---
 
-<Base lang={lang} title={ui.title} description={ui.description} alternates={alternates({}, paths.home)}>
-  <section class="start">
-    <h1>Inter Edu</h1>
-    <p class="start-lead">{ui.lead}</p>
-    {
-      d.countries.length > 0 && (
-        <ul class="start-directions">
-          {d.countries.map((c) => (
-            <li>
-              <a href={paths.country(lang, c.data.slug)}>{c.data.title[lang]}</a>
-            </li>
-          ))}
-        </ul>
-      )
-    }
-    <p class="start-status">{ui.status}</p>
-  </section>
-
-  <section aria-labelledby="home-universities">
-    <h2 id="home-universities">{ui.universities}</h2>
-    <p><a href={paths.universities(lang)}>{ui.universitiesLead}</a></p>
+<Base lang={lang} title={ui.title} description={ui.description} alternates={alternates({}, paths.home)} bare>
+  <section class="hero" aria-labelledby="hero-title">
+    <Container>
+      {hero && isDraft(hero) && <p class="hero__draft">{ui.draftTextBadge}</p>}
+      <h1 id="hero-title" class="hero__title">{hero ? L(hero.data.title) : "Inter Edu"}</h1>
+      <p class="hero__lead">{hero?.data.intro ? L(hero.data.intro) : ui.lead}</p>
+      {
+        d.countries.length > 0 && (
+          <ul class="hero__actions" aria-label={ui.directionsTitle}>
+            {d.countries.map((c, i) => (
+              <li>
+                <Button href={paths.country(lang, c.data.slug)} variant={i === 0 ? "light" : "outline-light"}>
+                  {L(c.data.title)}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <p class="hero__status">{ui.status}</p>
+    </Container>
   </section>
 
   {
+    d.countries.length > 0 && (
+      <Section id="directions" lang={lang} title={ui.directionsTitle} contained>
+        <ul class="grid grid--2">
+          {d.countries.map((c) => (
+            <li>
+              <Card level={3} href={paths.country(lang, c.data.slug)} title={L(c.data.title)} badge={c.data.status === "draft" ? ui.draftBadge : undefined}>
+                <p>{L(c.data.description)}</p>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      </Section>
+    )
+  }
+
+  {
+    why && why.data.items.length > 0 && (
+      <Section id="why" lang={lang} title={L(why.data.title)} intro={why.data.intro && L(why.data.intro)} draft={isDraft(why)} tone="surface" contained>
+        <FeatureGrid items={why.data.items.map((i) => ({ title: L(i.title), text: L(i.text) }))} />
+      </Section>
+    )
+  }
+
+  {
+    process && process.data.items.length > 0 && (
+      <Section id="process" lang={lang} title={L(process.data.title)} intro={process.data.intro && L(process.data.intro)} draft={isDraft(process)} contained>
+        <Steps steps={process.data.items.map((i) => ({ title: L(i.title), text: L(i.text) }))} />
+      </Section>
+    )
+  }
+
+  {
+    featured.length > 0 && (
+      <Section id="featured" lang={lang} title={ui.featuredUniversities} tone="surface" contained>
+        <ul class="grid">
+          {featured.map((u) => (
+            <li>
+              <Card
+                level={3}
+                href={paths.university(lang, u.data.slug)}
+                title={u.data.name}
+                meta={`${L(countryOf(d, u).data.title)} · ${L(u.data.city)}`}
+                badge={u.data.status === "draft" ? ui.draftBadge : undefined}
+              >
+                <p>{ui.typeNames[u.data.type]}</p>
+              </Card>
+            </li>
+          ))}
+        </ul>
+        <p class="more"><a href={paths.universities(lang)}>{ui.allUniversities}</a></p>
+      </Section>
+    )
+  }
+
+  {
+    stories && stories.data.items.length > 0 && (
+      <Section id="stories" lang={lang} title={L(stories.data.title)} intro={stories.data.intro && L(stories.data.intro)} draft={isDraft(stories)} contained>
+        <FeatureGrid items={stories.data.items.map((i) => ({ title: L(i.title), text: L(i.text) }))} />
+      </Section>
+    )
+  }
+
+  {
+    faq && faq.data.items.length > 0 && (
+      <Section id="faq" lang={lang} title={L(faq.data.title)} intro={faq.data.intro && L(faq.data.intro)} draft={isDraft(faq)} contained>
+        <Faq items={faq.data.items.map((i) => ({ title: L(i.title), text: L(i.text) }))} />
+      </Section>
+    )
+  }
+
+  {
     articles.length > 0 && (
-      <section aria-labelledby="home-articles">
-        <h2 id="home-articles">{ui.articles}</h2>
+      <Section id="latest-articles" lang={lang} title={ui.latestArticles} tone="surface" contained>
         <ul class="grid">
           {articles.map((a) => (
             <li>
-              <Card href={paths.article(lang, a.data.slug)} title={a.data.title} meta={ui.categoryNames[a.data.category]}>
+              <Card href={paths.article(lang, a.data.slug)} title={a.data.title} meta={ui.categoryNames[a.data.category]} badge={a.data.status === "draft" ? ui.draftBadge : undefined}>
                 <p>{a.data.summary}</p>
               </Card>
             </li>
           ))}
         </ul>
-      </section>
+        <p class="more"><a href={paths.articles(lang)}>{ui.allArticles}</a></p>
+      </Section>
+    )
+  }
+
+  {
+    !featured.length && (
+      <Container>
+        <section class="section-plain" aria-labelledby="home-universities">
+          <h2 id="home-universities">{ui.universities}</h2>
+          <p><a href={paths.universities(lang)}>{ui.universitiesLead}</a></p>
+        </section>
+      </Container>
+    )
+  }
+
+  {
+    cta && (
+      <Container>
+        <Cta lang={lang} title={L(cta.data.title)} intro={cta.data.intro && L(cta.data.intro)} draft={isDraft(cta)} />
+      </Container>
     )
   }
 </Base>
 
 <style>
-  .start {
+  .hero {
+    background: var(--ie-navy);
+    color: var(--ie-on-dark);
+    padding-block: var(--ie-space-12);
     text-align: center;
-    padding-block: var(--ie-space-12) var(--ie-space-6);
   }
-  .start h1 {
-    font-size: clamp(2.5rem, 8vw, 4.5rem);
+  .hero__title {
+    font-size: clamp(2.25rem, 7vw, 4rem);
     letter-spacing: -0.03em;
-    margin: 0;
+    max-width: 22ch;
+    margin: 0 auto;
+    color: var(--ie-on-dark);
   }
-  .start-lead {
-    font-size: clamp(1.1rem, 3vw, 1.4rem);
-    color: var(--ie-muted);
+  .hero__lead {
+    font-size: clamp(1.1rem, 3vw, 1.35rem);
     max-width: 40rem;
-    margin: var(--ie-space-4) auto;
+    margin: var(--ie-space-4) auto var(--ie-space-6);
   }
-  .start-directions {
+  .hero__actions {
     list-style: none;
     padding: 0;
-    margin: var(--ie-space-6) 0;
+    margin: 0 0 var(--ie-space-6);
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: var(--ie-space-3);
   }
-  .start-directions a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding: var(--ie-space-2) var(--ie-space-6);
-    border-radius: 999px;
-    background: var(--ie-navy);
-    color: var(--ie-on-dark);
-    font-weight: 600;
-    text-decoration: none;
-  }
-  .start-directions a:hover {
-    background: var(--ie-blue-text);
-  }
-  .start-status {
+  .hero__status {
     display: inline-block;
+    margin: 0;
     padding: var(--ie-space-2) var(--ie-space-4);
     border-left: 4px solid var(--ie-warm);
+    background: rgb(255 255 255 / 0.08);
+  }
+  .hero__draft {
+    display: inline-block;
+    font-size: var(--ie-text-sm);
+    font-weight: 600;
+    padding: 0 var(--ie-space-2);
     background: var(--ie-warm-bg);
+    color: var(--ie-navy);
+  }
+  .hero :global(a:focus-visible) {
+    outline-color: var(--ie-warm);
+  }
+  .grid--2 {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  }
+  .more {
+    margin: var(--ie-space-6) 0 0;
+    font-weight: 600;
+  }
+  .section-plain {
+    margin-block: var(--ie-space-8);
   }
 </style>
