@@ -1,0 +1,68 @@
+---
+// Sayfa bölümü: başlık (h2, kimlikli), isteğe bağlı giriş metni ve "taslak metin" işareti.
+// Ana sayfa ve ülke sayfaları aynı bileşeni kullanır. `tone`: zemin rengi (bant).
+import Container from "./Container.astro";
+import { t, type Lang } from "../i18n/index.ts";
+interface Props {
+  id: string;
+  lang: Lang;
+  title: string;
+  intro?: string;
+  /** Onaylanmamış metin: yalnız taslak önizlemede görünür ve işaretlenir. */
+  draft?: boolean;
+  tone?: "plain" | "surface";
+  /** Ana sayfadaki gibi tam genişlik bantlarda kendi kapsayıcısını açar. */
+  contained?: boolean;
+}
+const { id, lang, title, intro, draft = false, tone = "plain", contained = false } = Astro.props;
+const headingId = `${id}-title`;
+---
+
+<section id={id} class:list={["section", `section--${tone}`, { "section--band": contained }]} aria-labelledby={headingId}>
+  {
+    contained ? (
+      <Container>
+        <div class="section__head">
+          {draft && <p class="section__draft">{t(lang).draftTextBadge}</p>}
+          <h2 id={headingId}>{title}</h2>
+          {intro && <p class="lead">{intro}</p>}
+        </div>
+        <slot />
+      </Container>
+    ) : (
+      <>
+        <div class="section__head">
+          {draft && <p class="section__draft">{t(lang).draftTextBadge}</p>}
+          <h2 id={headingId}>{title}</h2>
+          {intro && <p class="lead">{intro}</p>}
+        </div>
+        <slot />
+      </>
+    )
+  }
+</section>
+
+<style>
+  .section {
+    margin-block: var(--ie-space-8);
+  }
+  .section--band {
+    margin-block: 0;
+    padding-block: var(--ie-space-12);
+  }
+  .section--surface {
+    background: var(--ie-surface);
+  }
+  .section__head h2 {
+    margin-top: 0;
+  }
+  .section__draft {
+    display: inline-block;
+    font-size: var(--ie-text-sm);
+    font-weight: 600;
+    padding: 0 var(--ie-space-2);
+    border-left: 4px solid var(--ie-warm);
+    background: var(--ie-warm-bg);
+    margin: 0 0 var(--ie-space-2);
+  }
+</style>

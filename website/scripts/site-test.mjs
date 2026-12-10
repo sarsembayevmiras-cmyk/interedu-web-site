@@ -72,6 +72,7 @@ const src = {
   countries: json("countries"),
   universities: json("universities"),
   programs: json("programs"),
+  sections: json("sections"),
   articles: LANGS.flatMap((l) =>
     readdirSync(join(contentDir, "articles", l))
       .filter((f) => f.endsWith(".md"))
@@ -87,7 +88,7 @@ const count = (list) => `${list.filter(shown).length}/${list.length}`;
 console.log(
   `${outName}/: ${html.length} HTML sayfası (${drafts ? "taslak önizleme" : "yayın"} derlemesi). ` +
     `Görünmesi gereken içerik: ülke ${count(src.countries)}, üniversite ${count(src.universities)}, ` +
-    `program ${count(src.programs)}, makale ${count(src.articles)}\n`,
+    `program ${count(src.programs)}, makale ${count(src.articles)}, ana sayfa bölümü ${count(src.sections)}\n`,
 );
 
 group("Sabit sayfalar var (ana sayfa, listeler, 404, kök yönlendirme)", () => {
@@ -123,6 +124,14 @@ group("Yayınlanmamış içerik hiçbir sayfada geçmiyor (adres, başlık, ad, 
     check(!has(u.name), `üniversite adı sızmış: ${u.name}`);
   }
   for (const p of hidden(src.programs)) for (const l of LANGS) check(!has(p.field[l]), `program sızmış: ${p.field[l]}`);
+  for (const s of hidden(src.sections)) {
+    for (const l of LANGS) {
+      check(!has(s.title[l]), `bölüm başlığı sızmış (${s.id}): ${s.title[l]}`);
+      if (s.intro) check(!has(s.intro[l]), `bölüm girişi sızmış (${s.id})`);
+      for (const i of s.items ?? []) check(!has(i.title[l]) && !has(i.text[l]), `bölüm öğesi sızmış (${s.id}): ${i.title[l]}`);
+    }
+  }
+  if (!drafts) check(!all.includes("Мәтін жобасы") && !all.includes("Черновик текста"), "yayın çıktısında onaysız metin işareti var");
   for (const a of hidden(src.articles)) {
     check(!all.includes(`/articles/${a.slug}/`), `makale adresi sızmış: ${a.slug}`);
     check(!has(a.title), `makale başlığı sızmış: ${a.title}`);
@@ -153,6 +162,86 @@ group("Taslak sayfalar (yalnız önizlemede) uyarı taşıyor", () => {
   ];
   for (const u of draftPages) check((pages.get(u) ?? "").includes("draft-notice"), `${u}: taslak uyarısı yok`);
   if (!drafts) check(draftPages.length === 0, "yayın derlemesinde taslak sayfa");
+});
+
+const sec = (id) => src.sections.find((s) => s.id === id);
+const shownSec = (id) => (sec(id) && shown(sec(id)) ? sec(id) : undefined);
+const between = (h, id) => {
+  // <section id="x" ...> … ilgili </section> (iç içe section yok)
+  const m = new RegExp(`<section[^>]*\\bid="${id}"[\\s\\S]*?</section>`).exec(h);
+  return m?.[0] ?? "";
+};
+
+group("Ana sayfa: bölümler içeriğe göre görünür/gizli; başlık hiyerarşisi ve içerik doğru", () => {
+  for (const l of LANGS) {
+    const h = pages.get(`${l}/index.html`) ?? "";
+    const hero = shownSec("hero");
+    const h1 = /<h1[^>]*>([^<]*)<\/h1>/.exec(h)?.[1];
+    check(h1 === (hero ? hero.title[l] : "Inter Edu"), `/${l}/: h1 "${h1}"`);
+    for (const id of ["why", "process", "faq", "stories"]) {
+      const s = shownSec(id);
+      const block = between(h, id);
+      const want = Boolean(s && (s.items ?? []).length);
+      check(Boolean(block) === want, `/${l}/: #${id} bölümü ${want ? "yok" : "olmamalı"}`);
+      if (want) {
+        check(block.includes(`>${s.title[l]}</h2>`), `/${l}/ #${id}: başlık`);
+        for (const i of s.items) check(block.includes(i.title[l]) && block.includes(i.text[l]), `/${l}/ #${id}: öğe ${i.title[l]}`);
+        check(block.includes("Мәтін жобасы") || block.includes("Черновик текста") ? s.status === "draft" : s.status === "published", `/${l}/ #${id}: taslak işareti durumla uyuşmuyor`);
+      }
+    }
+    if (shownSec("process")) check((between(h, "process").match(/<li class="steps__item"/g) ?? []).length === sec("process").items.length, `/${l}/: süreç adım sayısı`);
+    if (shownSec("faq")) check((between(h, "faq").match(/<details/g) ?? []).length === sec("faq").items.length, `/${l}/: SSS soru sayısı`);
+    const countries = src.countries.filter(shown);
+    check(Boolean(between(h, "directions")) === countries.length > 0, `/${l}/: yön bölümü`);
+    for (const c of countries) check(between(h, "directions").includes(`href="/${l}/${c.slug}/"`), `/${l}/: yön kartı ${c.slug}`);
+    const featured = src.universities.filter((u) => shown(u) && u.featured);
+    check(Boolean(between(h, "featured")) === featured.length > 0, `/${l}/: öne çıkan üniversiteler bölümü`);
+    for (const u of featured) check(between(h, "featured").includes(`href="/${l}/universities/${u.slug}/"`), `/${l}/: öne çıkan ${u.slug}`);
+    const arts = src.articles.filter((a) => shown(a) && a.lang === l);
+    check(Boolean(between(h, "latest-articles")) === arts.length > 0, `/${l}/: son makaleler bölümü`);
+  }
+});
+
+group("Ülke sayfaları: bölümler, süreç, SSS, burs/maliyet (doğrulanmamışsa 'hazırlanıyor')", () => {
+  const pending = { kk: "Тексерілген ақпарат дайындалуда", ru: "Проверенная информация готовится" };
+  for (const c of src.countries.filter(shown)) {
+    for (const l of LANGS) {
+      const f = `${l}/${c.slug}/index.html`;
+      const h = pages.get(f) ?? "";
+      for (const id of ["system", "admission", "funding"]) check(Boolean(between(h, id)), `${f}: #${id} yok`);
+      check(Boolean(between(h, "process")) === (c.process ?? []).length > 0, `${f}: süreç bölümü`);
+      check((between(h, "process").match(/<li class="steps__item"/g) ?? []).length === (c.process ?? []).length, `${f}: süreç adım sayısı`);
+      for (const s of c.process ?? []) check(between(h, "process").includes(s.title[l]), `${f}: adım ${s.title[l]}`);
+      check((between(h, "faq").match(/<details/g) ?? []).length === (c.faq ?? []).length, `${f}: SSS sayısı`);
+      for (const q of c.faq ?? []) check(between(h, "faq").includes(q.title[l]) && between(h, "faq").includes(q.text[l]), `${f}: SSS ${q.title[l]}`);
+      const fund = between(h, "funding");
+      check(c.scholarships ? fund.includes(c.scholarships[l]) : fund.includes(pending[l]), `${f}: burs bölümü`);
+      check(c.costs ? fund.includes(c.costs[l]) : fund.split(pending[l]).length - 1 >= (c.scholarships ? 1 : 2), `${f}: maliyet bölümü`);
+      check(/<nav class="toc"/.test(h), `${f}: sayfa içi gezinme yok`);
+      const unis = src.universities.filter((u) => shown(u) && u.country === c.id);
+      for (const u of unis) check(between(h, "universities").includes(`href="/${l}/universities/${u.slug}/"`), `${f}: üniversite ${u.slug}`);
+    }
+  }
+});
+
+group("CTA: form/veri toplama yok, çalışmayan bağlantı yok, durum açıkça yazılı", () => {
+  const cta = shownSec("cta");
+  const ctaPages = ["kk/index.html", "ru/index.html", ...src.countries.filter(shown).flatMap(countryUrls)];
+  for (const f of ctaPages) {
+    const block = between(pages.get(f) ?? "", "apply");
+    check(Boolean(block) === Boolean(cta), `${f}: CTA ${cta ? "yok" : "olmamalı"}`);
+    if (!cta) continue;
+    const l = f.slice(0, 2);
+    check(block.includes(`>${cta.title[l]}</h2>`), `${f}: CTA başlığı`);
+    check(block.includes("data-cta-status"), `${f}: form durumu yazılı değil`);
+    const links = attrs(block, "a", "href");
+    check(links.length >= 1 && links.every((x) => x.startsWith(`/${l}/`)), `${f}: CTA bağlantıları ${links.join(",")}`);
+  }
+  for (const [f, h] of pages) {
+    check(!/<form\b|<input\b|<textarea\b|type="submit"/.test(h), `${f}: form/girdi alanı var`);
+    check(!/href="(#|javascript:[^"]*)"/.test(h), `${f}: çalışmayan bağlantı (href="#" / javascript:)`);
+    check(!/(жіберілді|отправлена|успешно)/i.test(h), `${f}: sahte başarı mesajı`);
+  }
 });
 
 group("Dahili bağlantılar ve kaynaklar kırık değil (href/src → dosya var, çapalar var)", () => {

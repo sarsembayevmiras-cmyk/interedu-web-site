@@ -2,7 +2,8 @@
 // Bağlantı biçiminde buton. Site JavaScript kullanmadığı için tüm eylemler bağlantıdır.
 interface Props {
   href: string;
-  variant?: "primary" | "secondary";
+  /** light / outline-light: koyu (lacivert) zemin üzerinde. */
+  variant?: "primary" | "secondary" | "light" | "outline-light";
 }
 const { href, variant = "primary" } = Astro.props;
 ---
@@ -35,5 +36,22 @@ const { href, variant = "primary" } = Astro.props;
   }
   .btn--secondary:hover {
     background: var(--ie-surface-strong);
+  }
+  .btn--light {
+    background: var(--ie-bg);
+    color: var(--ie-navy);
+    border-color: var(--ie-bg);
+  }
+  .btn--light:hover {
+    background: var(--ie-surface-strong);
+    border-color: var(--ie-surface-strong);
+  }
+  .btn--outline-light {
+    background: transparent;
+    color: var(--ie-on-dark);
+    border-color: var(--ie-on-dark);
+  }
+  .btn--outline-light:hover {
+    background: rgb(255 255 255 / 0.12);
   }
 </style>

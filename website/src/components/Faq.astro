@@ -1,0 +1,47 @@
+---
+// Sık sorulan sorular. JavaScript'siz: <details>/<summary> klavye ve ekran okuyucuyla doğal çalışır.
+interface Props {
+  items: { title: string; text: string }[];
+}
+const { items } = Astro.props;
+---
+
+<div class="faq">
+  {
+    items.map((q) => (
+      <details class="faq__item">
+        <summary class="faq__q">{q.title}</summary>
+        <p class="faq__a">{q.text}</p>
+      </details>
+    ))
+  }
+</div>
+
+<style>
+  .faq {
+    display: grid;
+    gap: var(--ie-space-3);
+    max-width: var(--ie-prose);
+  }
+  .faq__item {
+    border: 1px solid var(--ie-border);
+    border-radius: var(--ie-radius);
+    background: var(--ie-bg);
+  }
+  .faq__q {
+    cursor: pointer;
+    min-height: 2.75rem;
+    padding: var(--ie-space-3) var(--ie-space-4);
+    font-weight: 600;
+  }
+  .faq__q:focus-visible {
+    border-radius: var(--ie-radius);
+  }
+  .faq__item[open] .faq__q {
+    border-bottom: 1px solid var(--ie-border);
+  }
+  .faq__a {
+    margin: 0;
+    padding: var(--ie-space-3) var(--ie-space-4) var(--ie-space-4);
+  }
+</style>
