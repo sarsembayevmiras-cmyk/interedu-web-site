@@ -14,7 +14,7 @@ sources:
     url: https://www.campuschina.org/
   - title: BLCU — Admission
     url: https://admission.blcu.edu.cn/
-status: published
+status: draft
 ---
 
 Многие университеты Китая предлагают иностранцам **языковые курсы без получения степени**. Такие курсы подходят, чтобы выучить китайский язык с нуля или подготовиться к программе со степенью на китайском языке.

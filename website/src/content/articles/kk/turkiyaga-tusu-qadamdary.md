@@ -14,7 +14,7 @@ sources:
     url: https://www.studyinturkiye.gov.tr/
   - title: Yükseköğretim Kurulu (YÖK)
     url: https://www.yok.gov.tr/
-status: published
+status: draft
 ---
 
 Түркияда шетелдік студенттер университетке негізінен **тікелей** өтінім береді. Әр университет өз талаптары мен мерзімдерін белгілейді, сондықтан төмендегі қадамдар — жалпы бағдар ғана.

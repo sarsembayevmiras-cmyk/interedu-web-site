@@ -25,10 +25,22 @@ export const LEVELS = ["foundation", "language", "bachelor", "master", "phd"] as
 export const CURRENCIES = ["TRY", "USD", "CNY", "KZT", "EUR"] as const;
 export const ARTICLE_CATEGORIES = ["admission", "scholarships", "costs", "documents", "guide"] as const;
 
-/** Yayındaki kayıt en az bir resmî kaynak göstermeli. */
-const publishedNeedsSource = (d: { status: string; sources: unknown[] }, ctx: z.RefinementCtx) => {
-  if (d.status === "published" && d.sources.length === 0) {
+/**
+ * Yayın kuralı: "published" yalnız doğrulanmış içerik içindir.
+ * Yayındaki kayıt en az bir resmî kaynak göstermeli ve doğrulama tarihi (verifiedAt) taşımalı.
+ * Doğrulanmamış içerik "draft" kalır ve yayın derlemesine (dist/) girmez. Süreç: website/README.md.
+ */
+const publishedRules = (d: { status: string; sources?: unknown[]; verifiedAt?: Date }, ctx: z.RefinementCtx) => {
+  if (d.status !== "published") return;
+  if (d.sources && d.sources.length === 0) {
     ctx.addIssue({ code: "custom", path: ["sources"], message: "Yayındaki kayıt en az bir kaynak içermeli" });
+  }
+  if (!d.verifiedAt) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["verifiedAt"],
+      message: "Yayındaki kayıt doğrulama tarihi (verifiedAt) içermeli; doğrulanmamış içerik taslak kalır",
+    });
   }
 };
 
@@ -49,7 +61,7 @@ export function makeSchemas(ref: (collection: "countries" | "universities") => z
       verifiedAt: isoDate.optional(),
       status,
     })
-    .superRefine(publishedNeedsSource);
+    .superRefine(publishedRules);
 
   const university = z
     .strictObject({
@@ -75,7 +87,7 @@ export function makeSchemas(ref: (collection: "countries" | "universities") => z
       verifiedAt: isoDate.optional(),
       status,
     })
-    .superRefine(publishedNeedsSource);
+    .superRefine(publishedRules);
 
   const program = z
     .strictObject({
@@ -100,6 +112,7 @@ export function makeSchemas(ref: (collection: "countries" | "universities") => z
       verifiedAt: isoDate.optional(),
       status,
     })
+    .superRefine(publishedRules)
     .superRefine((d, ctx) => {
       if (d.tuition && !d.academicYear) {
         ctx.addIssue({ code: "custom", path: ["academicYear"], message: "Ücret yazıldıysa akademik yıl zorunlu" });
@@ -128,9 +141,11 @@ export function makeSchemas(ref: (collection: "countries" | "universities") => z
       seoTitle: text.optional(),
       seoDescription: text.optional(),
       sources: z.array(source),
+      /** Makaledeki bilgilerin resmî kaynaklardan son kontrol tarihi. Yayın için zorunlu. */
+      verifiedAt: isoDate.optional(),
       status,
     })
-    .superRefine(publishedNeedsSource)
+    .superRefine(publishedRules)
     .superRefine((d, ctx) => {
       if (d.updatedAt && d.updatedAt < d.publishedAt) {
         ctx.addIssue({ code: "custom", path: ["updatedAt"], message: "Güncelleme tarihi yayın tarihinden önce olamaz" });

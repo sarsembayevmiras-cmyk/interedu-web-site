@@ -1,6 +1,7 @@
 // Sayfaların içerik erişimi. Taslak filtresi ve bütünlük denetimi burada, tek yerde yapılır.
 import { getCollection, type CollectionEntry } from "astro:content";
 import { checkIntegrity, refId } from "./integrity.ts";
+import { shouldShowDrafts, visibleEntries } from "./visibility.ts";
 import { LANGS, type Lang } from "../i18n/index.ts";
 
 /**
@@ -8,9 +9,8 @@ import { LANGS, type Lang } from "../i18n/index.ts";
  * Yerel geliştirmede (npm run dev) ve taslak önizleme derlemesinde (npm run build:drafts → dist-drafts/) görünür.
  */
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
-export const SHOW_DRAFTS = import.meta.env.DEV || env.INTEREDU_SHOW_DRAFTS === "1";
-const visible = <T extends { data: { status: string } }>(list: T[]) =>
-  SHOW_DRAFTS ? list : list.filter((e) => e.data.status === "published");
+export const SHOW_DRAFTS = shouldShowDrafts(import.meta.env.DEV, env);
+const visible = <T extends { data: { status: "draft" | "published" } }>(list: T[]) => visibleEntries(list, SHOW_DRAFTS);
 
 export type Country = CollectionEntry<"countries">;
 export type University = CollectionEntry<"universities">;

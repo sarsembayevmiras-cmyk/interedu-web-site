@@ -21,21 +21,36 @@ const sectionAlternates = alternates(Object.fromEntries(LANGS.map((l) => [l, pat
 >
   <h1>{ui.universities}</h1>
   <p class="lead">{ui.universitiesLead}</p>
-  <ul class="grid">
-    {
-      d.universities.map((u) => (
-        <li>
-          <Card
-            level={2}
-            href={paths.university(lang, u.data.slug)}
-            title={u.data.name}
-            meta={`${countryOf(d, u).data.title[lang]} · ${u.data.city[lang]}`}
-            badge={u.data.status === "draft" ? ui.draftBadge : undefined}
-          >
-            <p>{ui.typeNames[u.data.type]}</p>
-          </Card>
-        </li>
-      ))
-    }
-  </ul>
+  {
+    d.universities.length === 0 ? (
+      <p class="empty">{ui.emptyUniversities}</p>
+    ) : (
+      <ul class="grid">
+        {
+          d.universities.map((u) => (
+            <li>
+              <Card
+                level={2}
+                href={paths.university(lang, u.data.slug)}
+                title={u.data.name}
+                meta={`${countryOf(d, u).data.title[lang]} · ${u.data.city[lang]}`}
+                badge={u.data.status === "draft" ? ui.draftBadge : undefined}
+              >
+                <p>{ui.typeNames[u.data.type]}</p>
+              </Card>
+            </li>
+          ))
+        }
+      </ul>
+    )
+  }
 </Base>
+
+<style>
+  .empty {
+    padding: var(--ie-space-4);
+    border-left: 4px solid var(--ie-warm);
+    background: var(--ie-warm-bg);
+    max-width: var(--ie-prose);
+  }
+</style>

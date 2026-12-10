@@ -14,7 +14,7 @@ sources:
     url: https://www.studyinturkiye.gov.tr/
   - title: Yükseköğretim Kurulu (YÖK)
     url: https://www.yok.gov.tr/
-status: published
+status: draft
 ---
 
 В Турции иностранные студенты в основном подают заявку **напрямую** в университет. Каждый университет устанавливает свои требования и сроки, поэтому шаги ниже — только общий ориентир.

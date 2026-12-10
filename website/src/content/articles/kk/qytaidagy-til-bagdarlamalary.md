@@ -14,7 +14,7 @@ sources:
     url: https://www.campuschina.org/
   - title: BLCU — Admission
     url: https://admission.blcu.edu.cn/
-status: published
+status: draft
 ---
 
 Көптеген Қытай университеттері шетелдіктерге **дәрежесіз тілдік курстар** ұсынады. Бұл курстар қытай тілін нөлден бастап үйренуге немесе кейін қытай тіліндегі дәрежелі бағдарламаға дайындалуға арналған.

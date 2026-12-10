@@ -54,9 +54,19 @@ npm run dev        # geliştirme sunucusu (taslaklar dahil): http://127.0.0.1:43
 | Makale | `src/content/articles/kk/<ad>.md`, `.../ru/<ad>.md` | Her dil ayrı dosya; **aynı `translationKey`** ile eşleşir |
 
 - **Kimlik** dosya adıdır (uzantısız). İlişkiler kimlikle kurulur; `slug` yalnız sayfa adresidir.
-- **Durum:** `"status": "draft"` (taslak) veya `"published"` (yayında). Taslaklar `npm run build` çıktısına girmez.
-- **Yayındaki kayıt** en az bir resmî kaynak (`sources`) içermeli ve taslak bir kayda bağlanamaz.
-- **Doğrulama tarihi** (`verifiedAt`, `YYYY-AA-GG`) yalnız bilgi resmî kaynaktan kontrol edildiğinde yazılır; yoksa sayfada "henüz doğrulanmadı" görünür.
+- **Durum:** `"status": "draft"` (taslak) veya `"published"` (yayında). Taslaklar `npm run build` çıktısına (`dist/`) hiç girmez: sayfası, menü bağlantısı, kartı, başlığı yoktur. Yalnız `npm run dev` ve `npm run build:drafts` ile görünür.
+- **Yeni içerik her zaman `draft` olarak eklenir.** Doğrulanmamış içerik yayına alınamaz: `published` kayıt en az bir resmî kaynak (`sources`) ve doğrulama tarihi (`verifiedAt`, `YYYY-AA-GG`) içermek zorundadır; eksikse derleme durur.
+- Yayındaki kayıt taslak bir kayda bağlanamaz (ör. yayındaki üniversitenin ülkesi de yayında olmalı); bağlanırsa derleme durur.
+- Bir koleksiyonda yayında kayıt yoksa liste sayfası "hazırlanıyor" açıklaması gösterir; menüde o ülkenin bağlantısı çıkmaz.
+
+### İçeriği yayına alma (doğrulama süreci)
+
+1. **Taslak hazırlanır:** `"status": "draft"`, `verifiedAt` yok. `npm run dev` veya `npm run build:drafts && npm run preview:drafts` ile "Жоба / Черновик" uyarısıyla önizlenir.
+2. **Kaynak kontrolü:** Her bilgi `sources` içindeki resmî sayfayla (üniversite, bakanlık, resmî burs portalı) karşılaştırılır. Kaynakta olmayan bilgi silinir; ücret, burs, sıralama veya garanti uydurulmaz.
+3. **Proje sahibi onayı:** Miras metni ve kaynakları kontrol edip yayına uygun olduğunu yazılı olarak (PR yorumunda) onaylar.
+4. **Yayına alma:** Aynı PR'da `"status": "published"` ve `"verifiedAt": "<kontrol tarihi>"` yazılır. İlişkili kayıtlar (ör. üniversite → ülke, makale → üniversite) da yayında olmalı; değilse derleme hangi bağlantının sorunlu olduğunu söyler.
+5. **Doğrulama:** `npm test` geçmeli; PR ChatGPT denetiminden ve proje sahibi kabulünden sonra birleştirilir.
+6. **Güncellik:** Bilgi değiştiğinde (yeni akademik yıl, kural değişikliği) kaynak yeniden kontrol edilir ve `verifiedAt` güncellenir.
 - **Ücret ve burs** bilinmiyorsa yazılmaz; sayfada "Нақтыланады / Уточняется" görünür. Ücret yazılırsa akademik yıl zorunludur. **Uydurma ücret, burs, sıralama veya garanti yazılmaz.**
 - Alanların tam listesi ve kuralları: `src/content/schemas.ts`. Hatalı veri (eksik çeviri, yanlış tarih, olmayan kayda başvuru, yinelenen slug) derlemeyi durdurur ve hatayı Türkçe açıklar.
 
@@ -69,7 +79,8 @@ website/
   src/content/schemas.ts    Alan tanımları ve doğrulama kuralları
   src/content/…             İçerik dosyaları (yukarıdaki tablo)
   src/lib/integrity.ts      Kayıtlar arası denetim (eksik başvuru, yinelenen slug, taslağa bağlanma)
-  src/lib/content.ts        Sayfaların içerik erişimi, taslak filtresi
+  src/lib/content.ts        Sayfaların içerik erişimi
+  src/lib/visibility.ts     Hangi içeriğin hangi derlemede görüneceği (taslak filtresi)
   src/i18n/                 Arayüz metinleri (ui.json) ve dil yardımcıları (adresler, dil eşleştirmesi)
   src/styles/global.css     Ortak tasarım değişkenleri (renk, yazı, boşluk, odak)
   src/components/           Header, Footer, Navigation, LanguageSwitcher, Container, Breadcrumbs,
@@ -79,7 +90,8 @@ website/
   public/                   Doğrudan sunulan dosyalar (robots.txt, favicon)
   tests/                    Birim testleri (node --test)
   scripts/smoke-test.mjs    Temel derleme kontrolleri (GÖREV 001'den, 20 kontrol)
-  scripts/site-test.mjs     Derlenmiş sitenin kapsamlı testi (bağlantılar, dil, taslak, SEO, erişilebilirlik)
+  scripts/site-test.mjs     Derlenmiş sitenin kapsamlı testi; beklentileri içerik dosyalarından okur
+                            (yayınlanmamış içerik sızıntısı, bağlantılar, dil, SEO, erişilebilirlik)
   scripts/build-drafts.mjs  Taslak önizleme derlemesi
 ```
 
@@ -88,5 +100,5 @@ website/
 - Site yayından önce **arama motorlarına kapalıdır** (`noindex` ve `robots.txt`). Yayın görevinde açılacak.
 - Domain henüz alınmadı. Alınınca `astro.config.mjs` içindeki `site` ayarı doldurulacak; canonical ve hreflang etiketleri o zaman otomatik üretilir (`src/components/SEO.astro`). Domain yokken sahte adres veya sitemap üretilmez.
 - Henüz form, CRM bağlantısı, analitik veya istemci JavaScript'i yok.
-- Örnek içerikler (2 ülke, 2 üniversite, 2 program, 2 makale) Miras'ın onayını bekleyen taslak metinlerdir; doğrulama tarihi bu yüzden boştur.
+- Örnek içerikler (2 ülke, 2 üniversite, 2 program, 2 makale × 2 dil, 1 taslak makale) doğrulanmadığı için **hepsi `draft`**'tır; yayın derlemesinde (`dist/`) içerik sayfası yoktur, yalnız ana sayfa, boş listeler ve 404 vardır. Önizleme: `npm run build:drafts && npm run preview:drafts`.
 - Gizli bilgiler (`.env`, API anahtarları) asla depoya eklenmez.

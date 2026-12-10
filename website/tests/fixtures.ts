@@ -1,4 +1,4 @@
-// Testler için geçerli örnek kayıtlar. Her test bunları kopyalayıp tek bir alanı bozar.
+// Testler için geçerli örnek kayıtlar (doğrulanmış, yayına hazır: kaynak + verifiedAt). Her test bunları kopyalayıp tek bir alanı bozar.
 export const L = (s: string) => ({ kk: `${s} kk`, ru: `${s} ru` });
 const seo = { title: L("t"), description: L("d") };
 const src = { title: "Resmî kaynak", url: "https://example.edu/" };
@@ -28,6 +28,7 @@ export const validUniversity = () => ({
   description: L("açıklama"),
   seo,
   sources: [src],
+  verifiedAt: "2026-12-01",
   status: "published",
 });
 
@@ -38,6 +39,7 @@ export const validProgram = () => ({
   language: "tr",
   duration: L("4 yıl"),
   source: src,
+  verifiedAt: "2026-12-01",
   status: "published",
 });
 
@@ -52,5 +54,6 @@ export const validArticle = () => ({
   universities: ["sakarya"],
   publishedAt: "2026-12-10",
   sources: [src],
+  verifiedAt: "2026-12-10",
   status: "published",
 });

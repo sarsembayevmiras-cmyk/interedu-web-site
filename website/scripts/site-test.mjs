@@ -1,15 +1,18 @@
 // Derlenmiş sitenin kapsamlı testi (GÖREV 002). Çalıştırma:
-//   node scripts/site-test.mjs dist          → yayın derlemesi (taslaklar OLMAMALI)
-//   node scripts/site-test.mjs dist-drafts   → taslak önizleme derlemesi (taslaklar OLMALI)
-// Denetlenenler: dahili bağlantılar ve sayfa içi çapalar (K15), dil ve dil eşleştirmesi (K06, K07),
-// taslaklar (K13), SEO etiketleri ve başlık hiyerarşisi (K14), erişilebilirlik temelleri (K11), içerik ilişkileri (K12).
+//   node scripts/site-test.mjs dist          → yayın derlemesi: yalnız "published" içerik OLMALI
+//   node scripts/site-test.mjs dist-drafts   → taslak önizleme: taslaklar dahil TÜM içerik OLMALI
+// Beklentiler elle yazılmaz; src/content/ altındaki içerik dosyalarından (durum, slug, başlık) okunur.
+// Denetlenenler: yayınlanmamış içeriğin sızmaması (K12, K13), dahili bağlantılar ve çapalar (K15),
+// dil ve dil eşleştirmesi (K06, K07), SEO ve başlık hiyerarşisi (K14), erişilebilirlik temelleri (K11),
+// içerik ilişkileri (K12), istemci JS'i ve gizli bilgi (K18).
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const outName = process.argv[2] ?? "dist";
 const drafts = outName.includes("drafts");
-const dist = fileURLToPath(new URL(`../${outName}/`, import.meta.url));
+const root = fileURLToPath(new URL("../", import.meta.url));
+const dist = join(root, outName);
 const failures = [];
 let passed = 0;
 const check = (ok, msg) => {
@@ -30,47 +33,129 @@ if (!existsSync(dist)) {
   console.log(`FAIL ${outName}/ yok. Önce derleyin.`);
   process.exit(1);
 }
-const files = [];
-const walk = (d) => {
-  for (const f of readdirSync(d)) {
-    const p = join(d, f);
-    if (statSync(p).isDirectory()) walk(p);
-    else files.push(relative(dist, p).split(sep).join("/"));
-  }
+const listFiles = (base) => {
+  const out = [];
+  const walk = (d) => {
+    for (const f of readdirSync(d)) {
+      const p = join(d, f);
+      if (statSync(p).isDirectory()) walk(p);
+      else out.push(relative(base, p).split(sep).join("/"));
+    }
+  };
+  walk(base);
+  return out;
 };
-walk(dist);
+const files = listFiles(dist);
 const html = files.filter((f) => f.endsWith(".html"));
 const read = (f) => readFileSync(join(dist, f), "utf8");
 const pages = new Map(html.map((f) => [f, read(f)]));
 const fileOf = (url) => {
   const p = url.replace(/^\//, "");
-  if (p === "" || p.endsWith("/")) return `${p}index.html`;
-  return p;
+  return p === "" || p.endsWith("/") ? `${p}index.html` : p;
 };
 const attrs = (h, tag, attr) => [...h.matchAll(new RegExp(`<${tag}\\b[^>]*\\b${attr}="([^"]*)"`, "g"))].map((m) => m[1]);
-// Ana sayfa yönlendirme sayfası (index.html) ve 404 dışındaki içerik sayfaları
 const contentPages = html.filter((f) => /^(kk|ru)\//.test(f));
+const LANGS = ["kk", "ru"];
 
-console.log(`${outName}/: ${html.length} HTML sayfası (${drafts ? "taslak önizleme" : "yayın"} derlemesi)\n`);
+// ---- Kaynak içerik (beklentiler buradan) ----
+const contentDir = join(root, "src/content");
+const json = (dir) =>
+  readdirSync(join(contentDir, dir))
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => ({ id: f.replace(/\.json$/, ""), ...JSON.parse(readFileSync(join(contentDir, dir, f), "utf8")) }));
+const frontmatter = (text) => {
+  const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? "";
+  const get = (k) => /^(?:"|')?(.*?)(?:"|')?$/.exec((new RegExp(`^${k}:\\s*(.*)$`, "m").exec(fm)?.[1] ?? "").trim())[1];
+  return { slug: get("slug"), title: get("title"), status: get("status"), lang: get("lang"), translationKey: get("translationKey") };
+};
+const src = {
+  countries: json("countries"),
+  universities: json("universities"),
+  programs: json("programs"),
+  articles: LANGS.flatMap((l) =>
+    readdirSync(join(contentDir, "articles", l))
+      .filter((f) => f.endsWith(".md"))
+      .map((f) => ({ id: `${l}/${f.replace(/\.md$/, "")}`, ...frontmatter(readFileSync(join(contentDir, "articles", l, f), "utf8")) })),
+  ),
+};
+const shown = (e) => drafts || e.status === "published";
+const countryUrls = (c) => LANGS.map((l) => `${l}/${c.slug}/index.html`);
+const uniUrls = (u) => LANGS.map((l) => `${l}/universities/${u.slug}/index.html`);
+const articleUrl = (a) => `${a.lang}/articles/${a.slug}/index.html`;
+const count = (list) => `${list.filter(shown).length}/${list.length}`;
 
-group("Beklenen sayfalar oluştu (2 ülke, 2 üniversite, 2 makale × 2 dil + listeler)", () => {
-  for (const l of ["kk", "ru"]) {
-    for (const p of ["", "turkey/", "china/", "universities/", "universities/sakarya/", "universities/blcu/", "articles/"]) {
-      check(pages.has(`${l}/${p}index.html`), `/${l}/${p} yok`);
-    }
-  }
-  for (const p of [
-    "kk/articles/turkiyaga-tusu-qadamdary/",
-    "ru/articles/postuplenie-v-turciyu-shagi/",
-    "kk/articles/qytaidagy-til-bagdarlamalary/",
-    "ru/articles/yazykovye-programmy-v-kitae/",
-  ]) {
-    check(pages.has(`${p}index.html`), `/${p} yok`);
-  }
+console.log(
+  `${outName}/: ${html.length} HTML sayfası (${drafts ? "taslak önizleme" : "yayın"} derlemesi). ` +
+    `Görünmesi gereken içerik: ülke ${count(src.countries)}, üniversite ${count(src.universities)}, ` +
+    `program ${count(src.programs)}, makale ${count(src.articles)}\n`,
+);
+
+group("Sabit sayfalar var (ana sayfa, listeler, 404, kök yönlendirme)", () => {
+  for (const l of LANGS) for (const p of ["", "universities/", "articles/"]) check(pages.has(`${l}/${p}index.html`), `/${l}/${p} yok`);
   check(pages.has("404.html"), "404.html yok");
+  check(pages.has("index.html"), "index.html yok");
 });
 
-group("Dahili bağlantılar ve kaynaklar kırık değil (href/src → dosya var)", () => {
+group("Görünmesi gereken her içeriğin sayfası var; görünmemesi gerekenin YOK", () => {
+  for (const c of src.countries) for (const u of countryUrls(c)) check(pages.has(u) === shown(c), `${u}: ${c.status}`);
+  for (const x of src.universities) for (const u of uniUrls(x)) check(pages.has(u) === shown(x), `${u}: ${x.status}`);
+  for (const a of src.articles) check(pages.has(articleUrl(a)) === shown(a), `${articleUrl(a)}: ${a.status}`);
+  const expected =
+    3 * LANGS.length + 2 + // ana sayfa + 2 liste, 404, kök
+    2 * src.countries.filter(shown).length +
+    2 * src.universities.filter(shown).length +
+    src.articles.filter(shown).length;
+  check(html.length === expected, `HTML sayısı ${html.length}, beklenen ${expected} (beklenmeyen sayfa var/yok)`);
+});
+
+group("Yayınlanmamış içerik hiçbir sayfada geçmiyor (adres, başlık, ad, program)", () => {
+  const all = [...pages.values()].join("\n");
+  // Metin, etiket içeriği ya da öznitelik değeri olarak TAM geçiyorsa sızmıştır
+  // (ör. sabit slogan "Түркия мен Қытайда оқу" ülke başlığı "Қытайда оқу"yu içerir ama sızıntı değildir).
+  const has = (s) => all.includes(`>${s}<`) || all.includes(`"${s}"`) || all.includes(`>${s} `);
+  const hidden = (list) => list.filter((e) => !shown(e));
+  for (const c of hidden(src.countries)) {
+    check(!all.includes(`/${c.slug}/"`), `ülke adresi sızmış: /${c.slug}/`);
+    for (const l of LANGS) check(!has(c.title[l]), `ülke başlığı sızmış: ${c.title[l]}`);
+  }
+  for (const u of hidden(src.universities)) {
+    check(!all.includes(`/universities/${u.slug}/`), `üniversite adresi sızmış: ${u.slug}`);
+    check(!has(u.name), `üniversite adı sızmış: ${u.name}`);
+  }
+  for (const p of hidden(src.programs)) for (const l of LANGS) check(!has(p.field[l]), `program sızmış: ${p.field[l]}`);
+  for (const a of hidden(src.articles)) {
+    check(!all.includes(`/articles/${a.slug}/`), `makale adresi sızmış: ${a.slug}`);
+    check(!has(a.title), `makale başlığı sızmış: ${a.title}`);
+  }
+  if (!drafts) {
+    check(!all.includes("draft-notice") && !all.includes("Жоба — жарияланбаған") && !all.includes("Черновик — не опубликовано"), "yayın çıktısında taslak işareti var");
+  }
+});
+
+group("Boş koleksiyonda liste sayfası açıklama gösteriyor (boş/bozuk sayfa yok)", () => {
+  const msg = { kk: "әзірленуде", ru: "готовится" };
+  const art = { kk: "дайындалуда", ru: "готовятся" };
+  for (const l of LANGS) {
+    const uni = pages.get(`${l}/universities/index.html`) ?? "";
+    const hasUni = src.universities.some(shown);
+    check(hasUni ? /class="card"/.test(uni) : uni.includes(msg[l]) && !/<ul class="grid"/.test(uni), `/${l}/universities/ boş durum`);
+    const arts = pages.get(`${l}/articles/index.html`) ?? "";
+    const hasArt = src.articles.some((a) => shown(a) && a.lang === l);
+    check(hasArt ? /class="card"/.test(arts) : arts.includes(art[l]) && !/<ul class="grid"/.test(arts), `/${l}/articles/ boş durum`);
+  }
+});
+
+group("Taslak sayfalar (yalnız önizlemede) uyarı taşıyor", () => {
+  const draftPages = [
+    ...src.countries.filter((c) => c.status === "draft" && shown(c)).flatMap(countryUrls),
+    ...src.universities.filter((u) => u.status === "draft" && shown(u)).flatMap(uniUrls),
+    ...src.articles.filter((a) => a.status === "draft" && shown(a)).map(articleUrl),
+  ];
+  for (const u of draftPages) check((pages.get(u) ?? "").includes("draft-notice"), `${u}: taslak uyarısı yok`);
+  if (!drafts) check(draftPages.length === 0, "yayın derlemesinde taslak sayfa");
+});
+
+group("Dahili bağlantılar ve kaynaklar kırık değil (href/src → dosya var, çapalar var)", () => {
   for (const [f, h] of pages) {
     for (const raw of [...attrs(h, "a", "href"), ...attrs(h, "link", "href"), ...attrs(h, "img", "src")]) {
       check(raw !== "", `${f}: boş href`);
@@ -83,49 +168,49 @@ group("Dahili bağlantılar ve kaynaklar kırık değil (href/src → dosya var)
     for (const hash of attrs(h, "a", "href").filter((x) => x.startsWith("#"))) {
       check(h.includes(`id="${hash.slice(1)}"`), `${f}: sayfa içi çapa yok ${hash}`);
     }
-    // Dahili bağlantılar sondaki "/" ile (trailingSlash: always) — yönlendirmesiz
     for (const raw of attrs(h, "a", "href").filter((x) => x.startsWith("/") && !x.includes(".") && !x.includes("#"))) {
       check(raw.endsWith("/"), `${f}: sonu / ile bitmeyen dahili bağlantı ${raw}`);
     }
   }
 });
 
-group("Dil: html lang adresteki dille aynı; arayüz metni o dilde", () => {
+const switcher = (f) => {
+  const nav = /<nav class="lang-switch"[\s\S]*?<\/nav>/.exec(pages.get(f) ?? "")?.[0] ?? "";
+  return Object.fromEntries([...nav.matchAll(/href="([^"]+)"[^>]*hreflang="(\w+)"/g)].map((m) => [m[2], m[1]]));
+};
+
+group("Dil: html lang adresteki dille aynı; arayüz metni o dilde; dil geçişinde iki dil", () => {
   for (const f of contentPages) {
     const l = f.slice(0, 2);
     const h = pages.get(f);
     check(h.includes(`<html lang="${l}"`), `${f}: lang="${l}" değil`);
-    const nav = l === "kk" ? "Тілді таңдау" : "Выбор языка";
-    check(h.includes(`aria-label="${nav}"`), `${f}: dil menüsü etiketi sayfa dilinde değil`);
-    const other = l === "kk" ? "/ru/" : "/kk/";
-    check(attrs(h, "a", "href").some((x) => x.startsWith(other)), `${f}: diğer dile bağlantı yok`);
+    check(h.includes(`aria-label="${l === "kk" ? "Тілді таңдау" : "Выбор языка"}"`), `${f}: dil menüsü etiketi sayfa dilinde değil`);
+    const s = switcher(f);
+    check(s.kk && s.ru, `${f}: dil geçişinde iki dil yok`);
   }
+  check(switcher("kk/index.html").ru === "/ru/", "kk ana sayfa → /ru/");
+  check(switcher("ru/universities/index.html").kk === "/kk/universities/", "ru üniversite listesi → /kk/universities/");
 });
 
-group("Dil eşleştirmesi: aynı içeriğin çevirisine gidilir", () => {
-  const sw = (f) => {
-    const h = pages.get(f) ?? "";
-    const nav = /<nav class="lang-switch"[\s\S]*?<\/nav>/.exec(h)?.[0] ?? "";
-    return Object.fromEntries([...nav.matchAll(/href="([^"]+)"[^>]*hreflang="(\w+)"/g)].map((m) => [m[2], m[1]]));
-  };
-  const pairs = [
-    ["kk/articles/turkiyaga-tusu-qadamdary/index.html", "ru", "/ru/articles/postuplenie-v-turciyu-shagi/"],
-    ["ru/articles/postuplenie-v-turciyu-shagi/index.html", "kk", "/kk/articles/turkiyaga-tusu-qadamdary/"],
-    ["kk/articles/qytaidagy-til-bagdarlamalary/index.html", "ru", "/ru/articles/yazykovye-programmy-v-kitae/"],
-    ["kk/universities/sakarya/index.html", "ru", "/ru/universities/sakarya/"],
-    ["ru/china/index.html", "kk", "/kk/china/"],
-    ["kk/index.html", "ru", "/ru/"],
-  ];
-  for (const [f, l, href] of pairs) check(sw(f)[l] === href, `${f}: ${l} bağlantısı ${sw(f)[l]} (beklenen ${href})`);
-  for (const f of contentPages) {
-    const s = sw(f);
-    check(s.kk && s.ru, `${f}: dil geçişinde iki dil yok`);
+group("Dil eşleştirmesi: görünen her içerik diğer dildeki karşılığına (yoksa o dilin listesine) gider", () => {
+  for (const c of src.countries.filter(shown)) {
+    check(switcher(`kk/${c.slug}/index.html`).ru === `/ru/${c.slug}/`, `ülke ${c.id}: kk → ru`);
+  }
+  for (const u of src.universities.filter(shown)) {
+    check(switcher(`ru/universities/${u.slug}/index.html`).kk === `/kk/universities/${u.slug}/`, `üniversite ${u.id}: ru → kk`);
+  }
+  for (const a of src.articles.filter(shown)) {
+    for (const other of LANGS.filter((l) => l !== a.lang)) {
+      const t = src.articles.find((x) => shown(x) && x.lang === other && x.translationKey === a.translationKey);
+      const want = t ? `/${other}/articles/${t.slug}/` : `/${other}/articles/`;
+      check(switcher(articleUrl(a))[other] === want, `makale ${a.id}: ${other} bağlantısı ${switcher(articleUrl(a))[other]} (beklenen ${want})`);
+    }
   }
 });
 
 group("SEO: title, description, tek h1, başlık sırası, noindex; domain yokken canonical/hreflang/sitemap yok", () => {
   for (const [f, h] of pages) {
-    if (f === "index.html") continue; // yönlendirme sayfası (smoke testte denetlenir)
+    if (f === "index.html") continue; // kök yönlendirme (smoke testte denetlenir)
     const title = /<title>([^<]*)<\/title>/.exec(h)?.[1] ?? "";
     check(title.includes("Inter Edu") && title.length > 10, `${f}: başlık eksik`);
     const desc = /<meta name="description" content="([^"]*)"/.exec(h)?.[1] ?? "";
@@ -136,9 +221,7 @@ group("SEO: title, description, tek h1, başlık sırası, noindex; domain yokke
     const levels = [...h.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
     check(levels.filter((x) => x === 1).length === 1, `${f}: h1 sayısı ${levels.filter((x) => x === 1).length}`);
     check(levels[0] === 1, `${f}: ilk başlık h1 değil`);
-    for (let i = 1; i < levels.length; i++) {
-      check(levels[i] <= levels[i - 1] + 1, `${f}: başlık atlıyor h${levels[i - 1]} → h${levels[i]}`);
-    }
+    for (let i = 1; i < levels.length; i++) check(levels[i] <= levels[i - 1] + 1, `${f}: başlık atlıyor h${levels[i - 1]} → h${levels[i]}`);
   }
   check(!files.some((f) => /sitemap/i.test(f)), "domain yokken sitemap üretilmiş");
   check(read("robots.txt").includes("Disallow: /"), "robots.txt kapalı değil");
@@ -149,44 +232,27 @@ group("Erişilebilirlik temelleri: atlama bağlantısı, görsellerde alt, konum
     const h = pages.get(f);
     check(h.includes('href="#main"') && h.includes('id="main"'), `${f}: içeriğe atlama bağlantısı yok`);
     for (const img of h.match(/<img\b[^>]*>/g) ?? []) check(/\balt="[^"]+"/.test(img), `${f}: alt metni olmayan görsel`);
-    const isHome = /^(kk|ru)\/index\.html$/.test(f);
-    check(isHome || /class="breadcrumbs"/.test(h), `${f}: konum yolu (breadcrumbs) yok`);
+    check(/^(kk|ru)\/index\.html$/.test(f) || /class="breadcrumbs"/.test(h), `${f}: konum yolu yok`);
   }
   const css = files.filter((f) => f.endsWith(".css")).map(read).join("\n");
   check(css.includes(":focus-visible"), "CSS'te görünür odak stili yok");
 });
 
-group("İçerik ilişkileri ve kaynaklar görünür; bilinmeyen ücret uydurulmuyor", () => {
-  const uni = pages.get("kk/universities/sakarya/index.html") ?? "";
-  check(uni.includes('href="/kk/turkey/"'), "üniversite → ülke bağlantısı yok");
-  check(uni.includes("Халықаралық қатынастар"), "üniversite sayfasında programı yok");
-  check(uni.includes("Нақтыланады"), "bilinmeyen ücret için 'Нақтыланады' yazmıyor");
-  check(uni.includes('href="/kk/articles/turkiyaga-tusu-qadamdary/"'), "üniversite → ilgili makale yok");
-  const country = pages.get("ru/china/index.html") ?? "";
-  check(country.includes('href="/ru/universities/blcu/"'), "ülke → üniversite bağlantısı yok");
-  check(country.includes('href="/ru/articles/yazykovye-programmy-v-kitae/"'), "ülke → makale bağlantısı yok");
-  for (const f of contentPages.filter((x) => /(turkey|china|universities\/[^/]+|articles\/[^/]+)\/index\.html$/.test(x))) {
-    check(/<h[2-4][^>]*>(Дереккөздер|Источники)<\/h[2-4]>/.test(pages.get(f)), `${f}: kaynaklar bölümü yok`);
-  }
-});
-
-const draftUrl = "kk/articles/qujattar-tizimi/index.html";
-const draftText = ["Жоба — жарияланбаған", "Черновик — не опубликовано"];
 if (drafts) {
-  group("Taslak önizleme: taslak görünür, işaretli; çevirisi yoksa dil geçişi listeye gider", () => {
-    const h = pages.get(draftUrl) ?? "";
-    check(h.length > 0, "taslak makale sayfası yok");
-    check(h.includes("draft-notice"), "taslak sayfasında uyarı yok");
-    check(/href="\/ru\/articles\/"[^>]*hreflang="ru"/.test(h), "çevirisi olmayan taslakta ru bağlantısı listeye gitmiyor");
-    check((pages.get("kk/articles/index.html") ?? "").includes(draftText[0]), "listede taslak işareti yok");
-  });
-} else {
-  group("Yayın derlemesinde taslak yok (sayfa, bağlantı, metin)", () => {
-    check(!pages.has(draftUrl), "taslak makale yayın çıktısında");
-    for (const [f, h] of pages) {
-      check(!h.includes("qujattar-tizimi"), `${f}: taslağa bağlantı`);
-      check(!draftText.some((x) => h.includes(x)) && !h.includes("draft-notice"), `${f}: taslak işareti`);
+  group("İçerik ilişkileri ve kaynaklar görünür; bilinmeyen ücret uydurulmuyor (önizlemede)", () => {
+    const uni = pages.get("kk/universities/sakarya/index.html") ?? "";
+    check(uni.includes('href="/kk/turkey/"'), "üniversite → ülke bağlantısı yok");
+    check(uni.includes("Халықаралық қатынастар"), "üniversite sayfasında programı yok");
+    check(uni.includes("Нақтыланады"), "bilinmeyen ücret için 'Нақтыланады' yazmıyor");
+    check(uni.includes('href="/kk/articles/turkiyaga-tusu-qadamdary/"'), "üniversite → ilgili makale yok");
+    const country = pages.get("ru/china/index.html") ?? "";
+    check(country.includes('href="/ru/universities/blcu/"'), "ülke → üniversite bağlantısı yok");
+    check(country.includes('href="/ru/articles/yazykovye-programmy-v-kitae/"'), "ülke → makale bağlantısı yok");
+    for (const f of contentPages.filter((x) => /(turkey|china|universities\/[^/]+|articles\/[^/]+)\/index\.html$/.test(x))) {
+      check(/<h[2-4][^>]*>(Дереккөздер|Источники)<\/h[2-4]>/.test(pages.get(f)), `${f}: kaynaklar bölümü yok`);
     }
+    const kkOnly = src.articles.find((a) => a.lang === "kk" && !src.articles.some((x) => x.lang === "ru" && x.translationKey === a.translationKey));
+    check(kkOnly && switcher(articleUrl(kkOnly)).ru === "/ru/articles/", "çevirisi olmayan makalede ru bağlantısı listeye gitmiyor");
   });
 }
 
@@ -195,9 +261,9 @@ group("İstemci JavaScript'i ve gizli bilgi yok", () => {
   for (const [f, h] of pages) check(!/<script\b(?![^>]*type="application\/ld\+json")/.test(h), `${f}: <script> var`);
   const text = files.filter((f) => /\.(html|css|txt|svg)$/.test(f)).map(read).join("\n");
   check(!/PUBLIC_SITE_BRIDGE_KEY|api[_-]?key|secret/i.test(text), "çıktıda gizli bilgi adı");
+  check(!/@[a-z0-9-]+\.[a-z]{2,}/i.test(text.replace(/@(media|import|font-face|supports|keyframes|layer|property|container)\b/g, "")), "çıktıda e-posta adresi");
+  check(!/\+?7[\s-]?\(?7\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}/.test(text), "çıktıda Kazakistan telefon numarası");
 });
 
-console.log(
-  failures.length ? `\n${failures.length} denetim başarısız (${passed} geçti).` : `\nTüm denetimler geçti (${passed} denetim).`,
-);
+console.log(failures.length ? `\n${failures.length} denetim başarısız (${passed} geçti).` : `\nTüm denetimler geçti (${passed} denetim).`);
 process.exit(failures.length ? 1 : 0);

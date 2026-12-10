@@ -16,15 +16,17 @@ const articles = articlesIn(d, lang).slice(0, 3);
   <section class="start">
     <h1>Inter Edu</h1>
     <p class="start-lead">{ui.lead}</p>
-    <ul class="start-directions">
-      {
-        d.countries.map((c) => (
-          <li>
-            <a href={paths.country(lang, c.data.slug)}>{c.data.title[lang]}</a>
-          </li>
-        ))
-      }
-    </ul>
+    {
+      d.countries.length > 0 && (
+        <ul class="start-directions">
+          {d.countries.map((c) => (
+            <li>
+              <a href={paths.country(lang, c.data.slug)}>{c.data.title[lang]}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
     <p class="start-status">{ui.status}</p>
   </section>
 

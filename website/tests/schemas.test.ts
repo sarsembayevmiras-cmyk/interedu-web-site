@@ -46,6 +46,21 @@ test("yayındaki kayıt kaynaksız olamaz; taslak olabilir", () => {
   ok(s.country, { ...validCountry(), sources: [], status: "draft" });
 });
 
+test("doğrulanmamış içerik (verifiedAt yok) yayına alınamaz; taslak kalabilir — dört tür", () => {
+  const unverified = <T extends object>(x: T) => {
+    const { verifiedAt: _, ...rest } = x as T & { verifiedAt?: unknown };
+    return rest;
+  };
+  fails(s.country, unverified(validCountry()), "verifiedAt");
+  fails(s.university, unverified(validUniversity()), "verifiedAt");
+  fails(s.program, unverified(validProgram()), "verifiedAt");
+  fails(s.article, unverified(validArticle()), "verifiedAt");
+  ok(s.country, { ...unverified(validCountry()), status: "draft" });
+  ok(s.university, { ...unverified(validUniversity()), status: "draft" });
+  ok(s.program, { ...unverified(validProgram()), status: "draft" });
+  ok(s.article, { ...unverified(validArticle()), status: "draft" });
+});
+
 test("kaynak adresi https olmalı; durum yalnız draft/published", () => {
   fails(s.university, { ...validUniversity(), sources: [{ title: "x", url: "http://x.edu/" }] }, "sources.0.url");
   fails(s.university, { ...validUniversity(), status: "yayinda" }, "status");
