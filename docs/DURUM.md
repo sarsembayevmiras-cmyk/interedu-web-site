@@ -1,7 +1,7 @@
 # Inter Edu — Proje Durumu
 
 **Son güncelleme:** 10.12.2026
-**Güncelleyen:** Claude Code (GÖREV 002)
+**Güncelleyen:** Claude Code (GÖREV 002 kapanış kaydı)
 
 ## 1. Onay ve kararlar
 
@@ -16,23 +16,17 @@
 - **GÖREV 001 kabulü:** ChatGPT nihai teknik denetimi **ONAY**; proje sahibi kararı **KABUL EDİLDİ** (onaylanan son commit `558628e6270a15320a754a17382c829a673af702`). PR #1, proje sahibi tarafından **06.12.2026**'da `main` dalına birleştirildi.
 - **10.12.2026 — GÖREV 002 onayları:** Proje sahibi GÖREV 002 kapsamını (Issue #3) onayladı; PR #2'nin (GÖREV 001 kapanış kaydı) Claude tarafından birleştirilmesine yetki verdi (birleştirme `ac7f4ce`); şu sürüm değişikliklerini açıkça **ONAYLADI**: Astro `7.3.8 → 7.4.14`, geliştirme ortamında Node `22.14.0 → 22.23.5`, `website/` Node şartı `>=22.23.4`. CRM'nin Node şartı (`>=22.13`) ve kaynak kodu değişmedi.
 - **10.12.2026 — GÖREV 002 teknik denetimi (ChatGPT, commit `684cdef`): DÜZELTME.** K12 ve K13: proje sahibince doğrulanmamış örnek içerik `published` durumundaydı ve yayın çıktısına giriyordu. Zorunlu düzeltme: doğrulanmamış tüm örnek içerik `draft`; yayın çıktısında olmadıklarının ve taslak önizlemede eksiksiz olduklarının kanıtı; boş koleksiyonda sayfaların hata vermemesi; yayına alma sürecinin README'de anlatılması. `css-what`: kayıt altında tut, `npm audit fix --force` çalıştırma, onaysız bağımlılık değişikliği yapma. Button'ın kullanılmaması, lisanslı görsel olmaması ve canonical/hreflang'ın domain beklemesi **engel değil**. Düzeltme aynı PR #4'te yapıldı.
+- **10.12.2026 — GÖREV 002 kabulü:** ChatGPT yeniden teknik denetimi **ONAY**; proje sahibi kararı **KABUL EDİLDİ** (onaylanan son commit `a46684a6a5f353a529b7111322fe558af32a4164`). Proje sahibi PR #4'ün birleştirilmesi, Issue #3'ün kapatılması ve kapanış raporu için Claude'a yetki verdi. Kapanış kaydı (bu değişiklik) `main`'e doğrudan değil, yalnız `docs/DURUM.md` içeren ayrı belge PR'ıyla.
 
 ## 2. Görev durumu
 
-**Aktif görev:**
-
-| | |
-| --- | --- |
-| Görev | GÖREV 002 — İçerik Modeli ve Ortak Sayfa Düzeni |
-| Issue | [#3](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/issues/3) (20 kabul ölçütü, K01–K20) |
-| Çalışma dalı | `gorev/002-icerik-modeli` (`main` `ac7f4ce` üzerinden) |
-| PR | [#4](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/pull/4) (Issue #3'e bağlı tek PR; kod ve testler commit `193fab5`) |
-| Durum | **Düzeltme yapıldı, yeniden denetime hazır.** 1. denetim (ChatGPT, `684cdef`): **DÜZELTME** — K12, K13 (doğrulanmamış örnek içerik `published` idi). Düzeltme aynı PR'da; ChatGPT denetimi ve proje sahibinin kabulü bekleniyor |
+**Aktif görev:** Yok. GÖREV 003 için ChatGPT'nin görev talimatı ve Issue bekleniyor (Claude Issue veya çalışma dalı açmayacak).
 
 **Tamamlanan görevler:**
 
 | Görev | Sonuç |
 | --- | --- |
+| GÖREV 002 — İçerik Modeli ve Ortak Sayfa Düzeni | **Tamamlandı.** Issue [#3](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/issues/3) (K01–K20), PR [#4](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/pull/4). 1. denetim `684cdef`: DÜZELTME (K12, K13) → düzeltme `c5f8712`. 2. denetim: **ONAY**; proje sahibi **KABUL**. Onaylanan commit `a46684a6a5f353a529b7111322fe558af32a4164`. PR #4, 10.12.2026'da proje sahibinin yetkisiyle Claude tarafından birleştirildi: merge commit **`4333dc1f43bd1501c37bc43fa80f705c98173dd9`** (ebeveynler `ac7f4ce` ve onaylanan `a46684a`; içerik onaylanan commit ile birebir aynı). `main` üzerinde `npm test` başarılı (birim 43/43, site testi 369 + 1461). Issue #3 aynı gün kapatıldı (tamamlandı). |
 | GÖREV 001 — Proje Belgeleri, Teknik Değerlendirme ve Başlangıç İskeleti | **Tamamlandı.** PR #1, 06.12.2026, proje sahibi; merge commit `88d239939e485b919e340e2af82daeafecad9f71` (ebeveynler `7cc334f` ve onaylanan `558628e`). Issue açılmamıştı. Kapanış kaydı PR #2 (`ac7f4ce`, 10.12.2026, proje sahibinin yetkisiyle Claude birleştirdi). |
 
 ## 3. Depo durumu
@@ -203,12 +197,23 @@ Ortam: Windows 11, Node 22.14.0, pnpm 11.25.0 (corepack), npm 10.9.2, Chrome (he
 - [x] CRM izolasyonu: onaylı iki ayar (`app/globals.css`, `eslint.config.mjs`) ve testleri
 - [x] ChatGPT nihai denetimi (ONAY), proje sahibi kabulü, PR #1 birleştirmesi (06.12.2026)
 - [x] GÖREV 002: Astro 7.4.14 / Node 22.23.5, içerik modeli (4 koleksiyon, şema + bütünlük denetimi), iki dil eşleştirmesi, ortak bileşenler, tasarım değişkenleri, örnek içerik, testler
+- [x] GÖREV 002 denetim düzeltmesi (doğrulanmamış içerik taslakta, `verifiedAt` zorunluluğu, yayına alma süreci), ChatGPT ONAY, proje sahibi KABUL, PR #4 birleştirmesi (`4333dc1`), Issue #3 kapatıldı (10.12.2026)
 - [ ] Yönetim paneli: sonraki görevler (§7)
 
 ## 12. Sıradaki çalışma
 
-GÖREV 002 PR'ı (#4) denetim düzeltmesinden sonra ChatGPT'nin yeniden teknik denetimini ve proje sahibinin kabulünü bekliyor. PR birleştirilmeyecek, Issue #3 kapatılmayacak, GÖREV 003'e başlanmayacak.
+GÖREV 002 tamamlandı (PR #4 → `4333dc1`, Issue #3 kapalı). **GÖREV 003** (ana sayfa, Türkiye ve Çin sayfaları, marka kimliği, mobil görünüm, başvuruya yönlendirme) için ChatGPT'nin görev talimatı ve Issue'su bekleniyor. Claude GÖREV 003 için Issue veya çalışma dalı açmayacak.
 
-**Önerilen sonraki adımlar (görev değildir):** nihai ana sayfa ve ülke sayfası metinleri (ChatGPT taslağı → Miras onayı); örnek içeriklerin resmî kaynaktan doğrulanıp proje sahibi onayıyla `published` + `verifiedAt` yapılması (README süreci); mevcut CRM kataloğundaki 5 Türk üniversitesinin yeni modele taşınması; yönetim paneli (§7) — içerik dosyaları panelin düzenleyebileceği biçimde (JSON + Markdown) kuruldu.
+**Sonraki görevlere devredilen açık konular ve teknik riskler:**
 
-**Açık riskler:** `css-what` bildirimleri (§10); CRM lint hataları (önceden var); CRM canlı sürümü GitHub'dan bağımsız; `PUBLIC_SITE_BRIDGE_KEY` doğrulanmadı (karar 3); kişisel veri / hukuk (karar 4); örnek içerik doğrulanmadı (taslakta); domain yok; ChatGPT testleri kendisi çalıştıramıyor (GitHub Actions önerisi kapsam dışı).
+1. **`css-what` güvenlik bildirimleri** (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff; `astro → svgo → css-select → css-what 7.0.0`). Risk derleme ortamıyla sınırlı; `npm audit fix --force` çalıştırılmadı, onaysız bağımlılık değişikliği yok. Uyumlu üst sürüm çıkınca ayrı onayla yükseltilecek; **canlıya yayından önce yeniden değerlendirilmeli** (§10).
+2. **Örnek içerikler `draft`:** 2 ülke, 2 üniversite, 2 program, 2 makale × 2 dil + 1 taslak makale doğrulanmadı; yayın derlemesinde içerik sayfası yok. Yayına alma ancak doğrulama sürecine göre.
+3. **İçerik doğrulama süreci:** `website/README.md` → "İçeriği yayına alma" (kaynak kontrolü → proje sahibi yazılı onayı → `published` + `verifiedAt` → `npm test` → denetim). `published` kayıtta `verifiedAt` ve kaynak şema ile zorunlu.
+4. **Canonical/hreflang ve domain:** Domain yok. `SEO.astro` canonical/hreflang'ı `site` ayarı dolunca üretir; o zamana kadar sahte canonical/sitemap yok, `noindex` + `robots.txt` kapalı. Domain gelince üretilen etiketler test edilmeli.
+5. **Lisanslı görseller:** Görsel yok. Şema görselde alt metin ve lisansı zorunlu tutuyor; lisansı belirsiz görsel eklenmeyecek.
+6. **Mevcut CRM lint sorunları:** CRM kaynak kodunda önceden var olan hatalar (kaynak klasörleriyle sınırlı komutla 31 hata / 10 uyarı; GÖREV 001 kaydında `pnpm lint` 29 / 9). GÖREV 002 yeni hata eklemedi; CRM'ye dokunulmadı.
+7. **Kişisel veri ve hukuki uygunluk** (karar 4): hukukçu onayı olmadan gerçek müşteri verisi toplanmayacak; `lib/initial-students.ts` içinde kaynak kodda kişisel veri var (bilinen, önceden var olan).
+8. **CRM bağlantı anahtarı:** `PUBLIC_SITE_BRIDGE_KEY` henüz doğrulanmadı (karar 3); form/CRM entegrasyonu görevinde doğrulanacak. Değeri istenmeyecek ve paylaşılmayacak.
+9. Diğer: CRM canlı sürümü (Sites) GitHub'dan bağımsız; Node 22.23.5 bu bilgisayarda yan kurulum (§10); ChatGPT testleri kendisi çalıştıramıyor (GitHub Actions önerisi kapsam dışı); `Button` bileşeni hazır ama henüz kullanılmıyor.
+
+**Önerilen sonraki adımlar (görev değildir):** nihai ana sayfa ve ülke sayfası metinleri (ChatGPT taslağı → Miras onayı); örnek içeriklerin doğrulanıp yayına alınması; mevcut CRM kataloğundaki 5 Türk üniversitesinin yeni modele taşınması; yönetim paneli (§7).
