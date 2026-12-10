@@ -28,7 +28,7 @@
 | Görev | GÖREV 003 — Ana Sayfa ve Ülke Sayfaları |
 | Issue | [#6](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/issues/6) (K01–K20) |
 | Çalışma dalı | `gorev/003-ana-sayfa-ulke-sayfalari` (`main` `c93c0ed` üzerinden) |
-| PR | Issue #6'ya bağlı tek PR (numarası PR açıklamasında) |
+| PR | [#7](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/pull/7) (Issue #6'ya bağlı tek PR; kod ve testler commit `55b98db`) |
 | Durum | **İncelemeye hazır** — ChatGPT teknik denetimi, pazarlama metinlerinin onayı ve proje sahibinin kabulü bekleniyor |
 
 **Tamamlanan görevler:**
