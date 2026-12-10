@@ -167,7 +167,7 @@ Ortam: Windows 11, Node 22.14.0, pnpm 11.25.0 (corepack), npm 10.9.2, Chrome (he
 | GÖREV 001 duman testi | `scripts/smoke-test.mjs` | 20/20 |
 | Site testi (yayın) | `scripts/site-test.mjs dist` | 369 denetim geçti. Beklentiler içerik dosyalarından okunur: yayınlanmamış hiçbir kaydın sayfası, adresi, başlığı/adı, program adı veya taslak işareti yok; boş listelerde açıklama var; bağlantı, dil, SEO, erişilebilirlik, JS yok |
 | Site testi (taslak önizleme) | `build:drafts` + `site-test.mjs dist-drafts` | 21 sayfa, 1461 denetim geçti: tüm örnek içerik görünür ve her sayfada taslak uyarısı; ilişkiler, kaynaklar, dil eşleştirmesi |
-| Sızıntı denetiminin hata yakaladığı | `dist-drafts/` kopyası yayın çıktısı gibi denetlendi | 46 hata yakalandı (sayfalar, adresler, başlıklar, program adları, taslak işareti), çıkış 1 |
+| Sızıntı denetiminin hata yakaladığı | `dist-drafts/` kopyası yayın çıktısı gibi denetlendi | 43 denetim başarısız oldu (sayfalar, adresler, başlıklar, program adları, taslak işareti), çıkış 1 |
 | Hatalı veriyle gerçek derleme | Geçici bozma, sonra geri alma | Olmayan ülkeye başvuru → "İçerik bütünlük hatası", çıkış 1. Eksik `title.ru` → `InvalidContentEntryDataError`, çıkış 1. **`verifiedAt` olmadan `published`** → `InvalidContentEntryDataError … verifiedAt`, çıkış 1 |
 | Ekran genişlikleri | Playwright: 360/390/768/1366 px | Taslak önizleme 10 sayfa × 4 = 40 ölçüm, yayın çıktısı 7 sayfa × 4 = 28 ölçüm: yatay taşma yok. Görüntüler `docs/gorev-002/` (yayın çıktısının boş listesi dahil) |
 | Klavye | Playwright: Tab sırası (önizleme ve yayın) | İlk Tab "içeriğe atla"; Enter → odak `main`. Tüm bağlantılarda 3 px görünür odak (kartlarda çerçeve kartın kendisine çizilir) |
