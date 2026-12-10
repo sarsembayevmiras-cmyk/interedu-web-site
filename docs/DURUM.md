@@ -25,7 +25,7 @@
 | Görev | GÖREV 002 — İçerik Modeli ve Ortak Sayfa Düzeni |
 | Issue | [#3](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/issues/3) (20 kabul ölçütü, K01–K20) |
 | Çalışma dalı | `gorev/002-icerik-modeli` (`main` `ac7f4ce` üzerinden) |
-| PR | Issue #3'e bağlı tek PR (numarası PR açıklamasında) |
+| PR | [#4](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/pull/4) (Issue #3'e bağlı tek PR; kod ve testler commit `193fab5`) |
 | Durum | **İncelemeye hazır** — ChatGPT teknik denetimi ve proje sahibinin kabulü bekleniyor |
 
 **Tamamlanan görevler:**
