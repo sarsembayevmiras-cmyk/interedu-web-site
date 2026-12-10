@@ -1,14 +1,27 @@
 ---
-import ui from "../i18n/ui.json";
+// Tüm sayfaların ortak düzeni: <head> (SEO), üst bilgi, konum yolu, içerik, alt bilgi.
+import "../styles/global.css";
+import SEO from "../components/SEO.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Container from "../components/Container.astro";
+import Breadcrumbs, { type Crumb } from "../components/Breadcrumbs.astro";
+import DraftNotice from "../components/DraftNotice.astro";
+import { paths, t, type Alternate, type Lang } from "../i18n/index.ts";
 
-type Lang = keyof typeof ui;
 interface Props {
   lang: Lang;
+  /** Sayfa başlığı. Ana sayfa dışında " | Inter Edu" eklenir. */
+  title: string;
+  description: string;
+  alternates: Alternate[];
+  /** Ana sayfa hariç verilir; ilk öğe (Ana sayfa) otomatik eklenir. */
+  breadcrumbs?: Crumb[];
+  draft?: boolean;
 }
-
-const { lang } = Astro.props;
-const t = ui[lang];
-const langs = Object.keys(ui) as Lang[];
+const { lang, title, description, alternates, breadcrumbs, draft = false } = Astro.props;
+const path = Astro.url.pathname;
+const fullTitle = title.includes("Inter Edu") ? title : `${title} | Inter Edu`;
 ---
 
 <!doctype html>
@@ -16,100 +29,24 @@ const langs = Object.keys(ui) as Lang[];
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{t.title}</title>
-    <meta name="description" content={t.description} />
-    <!-- Yayından önce arama motorlarına kapalı. Yayın görevinde kaldırılacak. -->
-    <meta name="robots" content="noindex, nofollow" />
-    {
-      Astro.site &&
-        langs.map((l) => (
-          <link rel="alternate" hreflang={l} href={new URL(`/${l}/`, Astro.site).href} />
-        ))
-    }
+    <SEO lang={lang} title={fullTitle} description={description} path={path} alternates={alternates} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href={`/${lang}/`}>Inter Edu</a>
-      <nav class="lang-switch" aria-label={t.langNav}>
-        {
-          langs.map((l) => (
-            <a href={`/${l}/`} hreflang={l} lang={l} aria-current={l === lang ? "page" : undefined}>
-              {ui[l].langName}
-            </a>
-          ))
-        }
-      </nav>
-    </header>
-    <main class="site-main">
-      <slot />
+    <Header lang={lang} path={path} alternates={alternates} />
+    <main id="main" tabindex="-1">
+      <Container>
+        {breadcrumbs && <Breadcrumbs lang={lang} items={[{ label: t(lang).home, href: paths.home(lang) }, ...breadcrumbs]} />}
+        {draft && <DraftNotice lang={lang} />}
+        <slot />
+      </Container>
     </main>
+    <Footer lang={lang} />
   </body>
 </html>
 
-<style is:global>
-  :root {
-    --ie-navy: #0b2d6b;
-    --ie-blue: #1e6bff;
-    /* Açık mavi zemin (#e9f2ff) üzerinde metin için: kontrast 6.9:1 (WCAG AA ≥ 4.5:1) */
-    --ie-blue-text: #0a47c2;
-    --ie-warm: #ffb547;
-    --ie-bg: #ffffff;
-    --ie-muted: #536b91;
-  }
-  * {
-    box-sizing: border-box;
-  }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-    color: var(--ie-navy);
-    background: var(--ie-bg);
-  }
-  .site-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    padding: 1rem clamp(1rem, 4vw, 3rem);
-    border-bottom: 1px solid #dce7f8;
-  }
-  .brand {
-    font-weight: 800;
-    font-size: 1.25rem;
-    color: var(--ie-navy);
-    text-decoration: none;
-  }
-  .lang-switch {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-  .lang-switch a {
-    color: var(--ie-muted);
-    text-decoration: none;
-    padding: 0.25rem 0.5rem;
-    border-radius: 0.375rem;
-  }
-  .lang-switch a[aria-current="page"] {
-    color: var(--ie-blue-text);
-    background: #e9f2ff;
-    font-weight: 600;
-  }
-  .lang-switch a:focus-visible,
-  .brand:focus-visible {
-    outline: 2px solid var(--ie-blue);
-    outline-offset: 2px;
-  }
-  .site-main {
-    flex: 1;
-    display: grid;
-    grid-template-columns: minmax(0, 40rem);
-    justify-content: center;
-    align-content: center;
-    padding: 2rem clamp(1rem, 4vw, 3rem);
+<style>
+  main:focus {
+    outline: none;
   }
 </style>

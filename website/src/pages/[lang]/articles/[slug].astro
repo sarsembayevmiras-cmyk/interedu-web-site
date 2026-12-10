@@ -1,0 +1,109 @@
+---
+import { render } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import Container from "../../../components/Container.astro";
+import SourceList from "../../../components/SourceList.astro";
+import { alternates, formatDate, paths, t, type Lang } from "../../../i18n/index.ts";
+import { articleTranslations, getSiteData, type Article } from "../../../lib/content.ts";
+import { refId } from "../../../lib/integrity.ts";
+
+export async function getStaticPaths() {
+  const d = await getSiteData();
+  return d.articles.map((a) => ({ params: { lang: a.data.lang, slug: a.data.slug }, props: { a } }));
+}
+
+const { a } = Astro.props as { a: Article };
+const lang = a.data.lang as Lang;
+const ui = t(lang);
+const d = await getSiteData();
+const translations = articleTranslations(d, a);
+const alts = alternates(
+  Object.fromEntries(Object.entries(translations).map(([l, x]) => [l, paths.article(l as Lang, x!.data.slug)])),
+  paths.articles,
+);
+const countries = d.countries.filter((c) => a.data.countries.some((r) => refId(r) === c.id));
+const universities = d.universities.filter((u) => a.data.universities.some((r) => refId(r) === u.id));
+const { Content } = await render(a);
+---
+
+<Base
+  lang={lang}
+  title={a.data.seoTitle ?? a.data.title}
+  description={a.data.seoDescription ?? a.data.summary}
+  alternates={alts}
+  breadcrumbs={[{ label: ui.articles, href: paths.articles(lang) }, { label: a.data.title }]}
+  draft={a.data.status === "draft"}
+>
+  <Container width="prose" class="article-wrap">
+    <article class="article">
+      <p class="article__meta">{ui.categoryNames[a.data.category]}</p>
+      <h1>{a.data.title}</h1>
+      <p class="lead">{a.data.summary}</p>
+      <p class="article__dates">
+        {ui.publishedAt}: <time datetime={a.data.publishedAt.toISOString().slice(0, 10)}>{formatDate(lang, a.data.publishedAt)}</time>
+        {
+          a.data.updatedAt && (
+            <>
+              {" · "}
+              {ui.updatedAt}:{" "}
+              <time datetime={a.data.updatedAt.toISOString().slice(0, 10)}>{formatDate(lang, a.data.updatedAt)}</time>
+            </>
+          )
+        }
+      </p>
+      <div class="article__body"><Content /></div>
+
+      {
+        (countries.length > 0 || universities.length > 0) && (
+          <aside class="article__related" aria-label={`${ui.country} / ${ui.universities}`}>
+            <ul>
+              {countries.map((c) => (
+                <li>
+                  <a href={paths.country(lang, c.data.slug)}>{c.data.title[lang]}</a>
+                </li>
+              ))}
+              {universities.map((u) => (
+                <li>
+                  <a href={paths.university(lang, u.data.slug)}>{u.data.name}</a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )
+      }
+      <SourceList lang={lang} sources={a.data.sources} />
+    </article>
+  </Container>
+</Base>
+
+<style>
+  .article-wrap {
+    padding-inline: 0;
+    margin-inline: 0;
+  }
+  .article__meta {
+    font-size: var(--ie-text-sm);
+    font-weight: 600;
+    color: var(--ie-muted);
+    margin-bottom: var(--ie-space-2);
+  }
+  .article__dates {
+    font-size: var(--ie-text-sm);
+    color: var(--ie-muted);
+  }
+  .article__body :global(blockquote) {
+    margin: var(--ie-space-6) 0;
+    padding: var(--ie-space-3) var(--ie-space-4);
+    border-left: 4px solid var(--ie-warm);
+    background: var(--ie-warm-bg);
+  }
+  .article__related ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ie-space-2) var(--ie-space-4);
+    list-style: none;
+    padding: var(--ie-space-4);
+    background: var(--ie-surface);
+    border-radius: var(--ie-radius);
+  }
+</style>

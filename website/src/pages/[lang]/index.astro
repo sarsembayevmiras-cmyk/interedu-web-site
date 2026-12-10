@@ -1,0 +1,101 @@
+---
+import Base from "../../layouts/Base.astro";
+import Card from "../../components/Card.astro";
+import { LANGS, alternates, paths, t, type Lang } from "../../i18n/index.ts";
+import { articlesIn, getSiteData } from "../../lib/content.ts";
+
+export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang } }));
+
+const lang = Astro.params.lang as Lang;
+const ui = t(lang);
+const d = await getSiteData();
+const articles = articlesIn(d, lang).slice(0, 3);
+---
+
+<Base lang={lang} title={ui.title} description={ui.description} alternates={alternates({}, paths.home)}>
+  <section class="start">
+    <h1>Inter Edu</h1>
+    <p class="start-lead">{ui.lead}</p>
+    {
+      d.countries.length > 0 && (
+        <ul class="start-directions">
+          {d.countries.map((c) => (
+            <li>
+              <a href={paths.country(lang, c.data.slug)}>{c.data.title[lang]}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <p class="start-status">{ui.status}</p>
+  </section>
+
+  <section aria-labelledby="home-universities">
+    <h2 id="home-universities">{ui.universities}</h2>
+    <p><a href={paths.universities(lang)}>{ui.universitiesLead}</a></p>
+  </section>
+
+  {
+    articles.length > 0 && (
+      <section aria-labelledby="home-articles">
+        <h2 id="home-articles">{ui.articles}</h2>
+        <ul class="grid">
+          {articles.map((a) => (
+            <li>
+              <Card href={paths.article(lang, a.data.slug)} title={a.data.title} meta={ui.categoryNames[a.data.category]}>
+                <p>{a.data.summary}</p>
+              </Card>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .start {
+    text-align: center;
+    padding-block: var(--ie-space-12) var(--ie-space-6);
+  }
+  .start h1 {
+    font-size: clamp(2.5rem, 8vw, 4.5rem);
+    letter-spacing: -0.03em;
+    margin: 0;
+  }
+  .start-lead {
+    font-size: clamp(1.1rem, 3vw, 1.4rem);
+    color: var(--ie-muted);
+    max-width: 40rem;
+    margin: var(--ie-space-4) auto;
+  }
+  .start-directions {
+    list-style: none;
+    padding: 0;
+    margin: var(--ie-space-6) 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--ie-space-3);
+  }
+  .start-directions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--ie-space-2) var(--ie-space-6);
+    border-radius: 999px;
+    background: var(--ie-navy);
+    color: var(--ie-on-dark);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .start-directions a:hover {
+    background: var(--ie-blue-text);
+  }
+  .start-status {
+    display: inline-block;
+    padding: var(--ie-space-2) var(--ie-space-4);
+    border-left: 4px solid var(--ie-warm);
+    background: var(--ie-warm-bg);
+  }
+</style>

@@ -1,0 +1,59 @@
+---
+import Container from "./Container.astro";
+import Navigation from "./Navigation.astro";
+import LanguageSwitcher from "./LanguageSwitcher.astro";
+import { paths, t, type Alternate, type Lang } from "../i18n/index.ts";
+interface Props {
+  lang: Lang;
+  path: string;
+  alternates: Alternate[];
+}
+const { lang, path, alternates } = Astro.props;
+---
+
+<a class="skip-link" href="#main">{t(lang).skipLink}</a>
+<header class="site-header">
+  <Container class="site-header__inner">
+    <a class="brand" href={paths.home(lang)}>Inter Edu</a>
+    <Navigation lang={lang} current={path} />
+    <LanguageSwitcher lang={lang} alternates={alternates} />
+  </Container>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--ie-border);
+    background: var(--ie-bg);
+  }
+  .site-header :global(.site-header__inner) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ie-space-2) var(--ie-space-6);
+    padding-block: var(--ie-space-2);
+  }
+  .brand {
+    font-weight: 800;
+    font-size: 1.375rem;
+    color: var(--ie-navy);
+    text-decoration: none;
+    letter-spacing: -0.02em;
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+  }
+  .skip-link {
+    position: absolute;
+    left: var(--ie-space-4);
+    top: -10rem;
+    padding: var(--ie-space-2) var(--ie-space-4);
+    background: var(--ie-navy);
+    color: var(--ie-on-dark);
+    border-radius: var(--ie-radius);
+    z-index: 10;
+  }
+  .skip-link:focus {
+    top: var(--ie-space-2);
+  }
+</style>

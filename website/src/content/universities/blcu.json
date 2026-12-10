@@ -1,0 +1,26 @@
+{
+  "slug": "blcu",
+  "name": "Beijing Language and Culture University",
+  "country": "china",
+  "city": { "kk": "Бейжің", "ru": "Пекин" },
+  "type": "state",
+  "languages": ["zh"],
+  "levels": ["language", "bachelor", "master", "phd"],
+  "website": "https://www.blcu.edu.cn/",
+  "description": {
+    "kk": "Бейжіңдегі мемлекеттік университет. Шетелдіктерге қытай тілін оқытуымен танымал; дәрежелі бағдарламалар мен тілдік курстар ұсынады.",
+    "ru": "Государственный университет в Пекине. Известен преподаванием китайского языка иностранцам; предлагает программы со степенью и языковые курсы."
+  },
+  "seo": {
+    "title": { "kk": "Beijing Language and Culture University (BLCU) — Бейжің", "ru": "Beijing Language and Culture University (BLCU) — Пекин" },
+    "description": {
+      "kk": "BLCU туралы: қаласы, оқу деңгейлері, тілдік бағдарламалар және ресми дереккөздер.",
+      "ru": "О BLCU: город, уровни обучения, языковые программы и официальные источники."
+    }
+  },
+  "sources": [
+    { "title": "BLCU — English", "url": "https://english.blcu.edu.cn/" },
+    { "title": "BLCU — Admission", "url": "https://admission.blcu.edu.cn/" }
+  ],
+  "status": "draft"
+}

@@ -1,0 +1,12 @@
+---
+import Base from "../layouts/Base.astro";
+import { alternates, paths, t } from "../i18n/index.ts";
+const kk = t("kk");
+const ru = t("ru");
+---
+
+<Base lang="kk" title={kk.notFoundTitle} description={kk.notFoundText} alternates={alternates({}, paths.home)}>
+  <h1>{kk.notFoundTitle}</h1>
+  <p>{kk.notFoundText} <a href={paths.home("kk")}>{kk.home}</a></p>
+  <p lang="ru">{ru.notFoundTitle}. {ru.notFoundText} <a href={paths.home("ru")}>{ru.home}</a></p>
+</Base>

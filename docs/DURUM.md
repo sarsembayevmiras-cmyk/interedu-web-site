@@ -1,7 +1,7 @@
 # Inter Edu — Proje Durumu
 
-**Son güncelleme:** 08.12.2026
-**Güncelleyen:** Claude Code (GÖREV 001 kapanışı)
+**Son güncelleme:** 10.12.2026
+**Güncelleyen:** Claude Code (GÖREV 002)
 
 ## 1. Onay ve kararlar
 
@@ -14,18 +14,26 @@
   4. **Hukuk:** Yayından önce Kazakistan'da uzman hukukçu belirlenecek. Hukuki uygunluk doğrulanmadan yeni siteden gerçek müşteri verisi toplanmaz.
 - **04.12.2026 — CRM izolasyon ayarları:** Proje sahibi, Claude'un önerdiği iki CRM ayar değişikliğini (`app/globals.css` içinde iki `@source not` satırı; `eslint.config.mjs` içinde `"website/**"`) ChatGPT sohbetinde açıkça **onaylamıştır**. Uygulama ve testler: §6, §9.
 - **GÖREV 001 kabulü:** ChatGPT nihai teknik denetimi **ONAY**; proje sahibi kararı **KABUL EDİLDİ** (onaylanan son commit `558628e6270a15320a754a17382c829a673af702`). PR #1, proje sahibi tarafından **06.12.2026**'da `main` dalına birleştirildi.
+- **10.12.2026 — GÖREV 002 onayları:** Proje sahibi GÖREV 002 kapsamını (Issue #3) onayladı; PR #2'nin (GÖREV 001 kapanış kaydı) Claude tarafından birleştirilmesine yetki verdi (birleştirme `ac7f4ce`); şu sürüm değişikliklerini açıkça **ONAYLADI**: Astro `7.3.8 → 7.4.14`, geliştirme ortamında Node `22.14.0 → 22.23.5`, `website/` Node şartı `>=22.23.4`. CRM'nin Node şartı (`>=22.13`) ve kaynak kodu değişmedi.
+- **10.12.2026 — GÖREV 002 teknik denetimi (ChatGPT, commit `684cdef`): DÜZELTME.** K12 ve K13: proje sahibince doğrulanmamış örnek içerik `published` durumundaydı ve yayın çıktısına giriyordu. Zorunlu düzeltme: doğrulanmamış tüm örnek içerik `draft`; yayın çıktısında olmadıklarının ve taslak önizlemede eksiksiz olduklarının kanıtı; boş koleksiyonda sayfaların hata vermemesi; yayına alma sürecinin README'de anlatılması. `css-what`: kayıt altında tut, `npm audit fix --force` çalıştırma, onaysız bağımlılık değişikliği yapma. Button'ın kullanılmaması, lisanslı görsel olmaması ve canonical/hreflang'ın domain beklemesi **engel değil**. Düzeltme aynı PR #4'te yapıldı.
 
 ## 2. Görev durumu
 
+**Aktif görev:**
+
 | | |
 | --- | --- |
-| Görev | GÖREV 001 — Proje Belgeleri, Teknik Değerlendirme ve Başlangıç İskeleti |
-| Çalışma dalı | `gorev/001-proje-baslangici` |
-| PR | #1 |
-| Durum | **Tamamlandı** — teknik onay + proje sahibi kabulü |
-| Birleştirme | 06.12.2026, proje sahibi; merge commit `88d239939e485b919e340e2af82daeafecad9f71` (ebeveynler: `7cc334f` ve onaylanan `558628e`). `main` içeriği `558628e` ile birebir aynı. |
-| Issue | GÖREV 001 için GitHub Issue açılmamıştı; kapatılacak Issue yok. |
-| Sonraki görev | GÖREV 002 — İçerik modeli ve ortak sayfa düzeni (ChatGPT talimatı bekleniyor; başlanmadı) |
+| Görev | GÖREV 002 — İçerik Modeli ve Ortak Sayfa Düzeni |
+| Issue | [#3](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/issues/3) (20 kabul ölçütü, K01–K20) |
+| Çalışma dalı | `gorev/002-icerik-modeli` (`main` `ac7f4ce` üzerinden) |
+| PR | [#4](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/pull/4) (Issue #3'e bağlı tek PR; kod ve testler commit `193fab5`) |
+| Durum | **Düzeltme yapıldı, yeniden denetime hazır.** 1. denetim (ChatGPT, `684cdef`): **DÜZELTME** — K12, K13 (doğrulanmamış örnek içerik `published` idi). Düzeltme aynı PR'da; ChatGPT denetimi ve proje sahibinin kabulü bekleniyor |
+
+**Tamamlanan görevler:**
+
+| Görev | Sonuç |
+| --- | --- |
+| GÖREV 001 — Proje Belgeleri, Teknik Değerlendirme ve Başlangıç İskeleti | **Tamamlandı.** PR #1, 06.12.2026, proje sahibi; merge commit `88d239939e485b919e340e2af82daeafecad9f71` (ebeveynler `7cc334f` ve onaylanan `558628e`). Issue açılmamıştı. Kapanış kaydı PR #2 (`ac7f4ce`, 10.12.2026, proje sahibinin yetkisiyle Claude birleştirdi). |
 
 ## 3. Depo durumu
 
@@ -66,12 +74,30 @@ Karar verildi: **Astro** (bkz. §1). Değerlendirmenin özü:
 
 ## 6. Yeni site başlangıç iskeleti (`website/`)
 
-- **Astro `7.3.8`** (sürüm sabit). Neden 7.3.8: Astro 7.4.x, Node `>=22.22`–`>=22.23.4` istiyor. Proje Node `>=22.13` ile çalışıyor; iki projenin aynı Node sürümüyle çalışması için Node 22.12'yi destekleyen son sürüm seçildi. Bağımlılıklar, CRM'nin tedarik zinciri kuralına benzer biçimde yalnız en az 7 gün önce yayımlanmış sürümlerden kuruldu (`npm install --before=2026-11-27`).
+- **Astro `7.4.14`** (sürüm sabit; GÖREV 002'de 7.3.8'den yükseltildi, proje sahibi onayı 10.12.2026). Node şartı `>=22.23.4`; önerilen sürüm `website/.node-version` dosyasında (`22.23.5`). Astro 7.4.14, 01.12.2026'da yayımlandı (kurulumdan 9 gün önce). GÖREV 001'de seçilen 7.3.8'in gerekçesi (Node 22.13 uyumu) bu onayla geçersiz oldu.
 - **Paket yöneticisi npm.** Kök dizindeki `pnpm-workspace.yaml`, `website/` içinde pnpm kullanılırsa klasörü CRM'nin çalışma alanına bağlayabilirdi; npm bunu yapmaz ve iki proje bağımsız kalır.
 - **İçerik:** `/kk/` ve `/ru/` başlangıç sayfaları (Inter Edu adı, kısa tanıtım, "site hazırlanıyor" notu), dil geçişi, `/` adresinden `/kk/`'ye yönlendirme. Metinler geçici taslaktır; içerik sürecine göre (ChatGPT yazar → Miras onaylar) değiştirilecek.
 - **Erişilebilirlik:** Dil menüsünün `aria-label` etiketi sayfa dilinde ("Тілді таңдау" / "Выбор языка"); aktif dil rengi WCAG AA kontrastını sağlıyor (ChatGPT 2. denetim düzeltmesi).
 - **Yayından önce kapalı:** Her sayfada `noindex`, `robots.txt` içinde `Disallow: /`. Yayın görevinde açılacak.
-- **Yok (kapsam dışı):** katalog, tasarım sistemi, form, CRM bağlantısı, analitik, istemci JavaScript'i.
+- **Yok (kapsam dışı):** form, CRM bağlantısı, analitik, istemci JavaScript'i.
+
+### GÖREV 002 — İçerik modeli ve ortak sayfa düzeni
+
+- **İçerik koleksiyonları** (`website/src/content.config.ts`, alanlar ve kurallar `website/src/content/schemas.ts`):
+  - `countries` (ülke), `universities` (üniversite), `programs` (program): JSON, **iki dil aynı dosyada** (`{"kk": …, "ru": …}`). Ortak veri (kod, tür, dil, seviye, kaynak, tarih) bir kez yazılır; tekrar yok.
+  - `articles` (makale): Markdown, **her dil ayrı dosya** (`articles/kk/`, `articles/ru/`), aynı `translationKey` ile eşleşir. Slug dile göre farklı olabilir.
+  - Kayıt kimliği dosya adıdır; ilişkiler kimlikle (`"country": "turkey"`, `"university": "sakarya"`). `slug` yalnız adres içindir.
+  - Alanlar Issue #3'teki listeye göre: ülke (kimlik, slug, kod, KK/RU başlık, açıklama, eğitim sistemi, başvuru koşulları, SEO, kaynaklar, doğrulama tarihi, durum + menü sırası `order`), üniversite (… şehir, tür, diller, seviyeler, resmî site, görsel/lisans …), program (… bölüm, seviye, dil, süre, ücret/para birimi, akademik yıl, burs, koşullar, tarihler, kaynak …), makale (… dil, başlık, özet, içerik, kategori, ülke/üniversite ilişkisi, yayın/güncelleme tarihi, SEO, kaynaklar …).
+- **Doğrulama:** Şema tek kaydı denetler (eksik çeviri, boş metin, yanlış biçim, tanımsız alan, https olmayan kaynak, ücret varsa akademik yıl, yayındaki kayıtta kaynak zorunlu…). Astro'nun `reference()` alanı başvurulan kaydın varlığını denetlemediği için kayıtlar arası kurallar ayrıca `website/src/lib/integrity.ts` ile denetlenir: olmayan kayda başvuru, yinelenen slug/kod/çeviri anahtarı, ayrılmış adres, dil–klasör uyuşmazlığı, **yayındaki kaydın taslağa bağlanması** (yayında bozuk bağlantı olurdu). Hata varsa derleme durur ve Türkçe açıklar.
+- **Taslaklar:** `"status": "draft"`. `npm run build` (yayın) çıktısına girmez; `npm run dev` ve `npm run build:drafts` (`dist-drafts/`) ile yerelde görülür, sayfada "Жоба / Черновик" uyarısıyla. Filtre tek yerde: `website/src/lib/visibility.ts`.
+- **Yayın kuralı (denetim düzeltmesi):** `published` yalnız doğrulanmış içerik içindir. Şema, yayındaki her kayıtta (dört türde de) kaynak **ve** doğrulama tarihi (`verifiedAt`) ister; eksikse derleme durur. Makaleye de `verifiedAt` alanı eklendi. Doğrulama ve yayına alma süreci: `website/README.md` → "İçeriği yayına alma".
+- **Boş koleksiyon:** Yayında kayıt yoksa liste sayfaları "hazırlanıyor" açıklaması gösterir, menüde ülke bağlantısı çıkmaz, ana sayfada yön butonları gizlenir; sayfalar hata vermez.
+- **İki dil:** `/kk/` varsayılan, `/ru/`. Dil geçişi aynı içeriğin çevirisine gider; çeviri yoksa o dilin üst sayfasına (ör. `/ru/articles/`) — boş/yanlış sayfa yok. Arayüz metinleri tek yerde (`website/src/i18n/ui.json`).
+- **Ortak bileşenler** (`website/src/components/`): Header, Footer, Navigation, LanguageSwitcher, Container, Breadcrumbs, Button, Card, SEO (+ SourceList, DraftNotice). `Base.astro` artık yalnız bunları birleştiriyor.
+- **Tasarım:** Ortak değişkenler `website/src/styles/global.css` (renk, yazı, boşluk, köşe, odak). Palet GÖREV 001'deki koyu mavi / mavi / sıcak vurgu; yeni marka öğesi veya ücretli yazı tipi yok (sistem yazı tipleri, Kazakça ve Rusça karakterler destekli). Mobil öncelikli, JavaScript'siz menü. Görünür odak çerçevesi, içeriğe atlama bağlantısı, konum yolu.
+- **SEO altyapısı:** Her sayfada `lang`, başlık, açıklama, tek h1, sıralı başlıklar, okunabilir adresler, Open Graph. Canonical ve hreflang `website/src/components/SEO.astro` içinde hazır; **domain tanımlanınca** otomatik üretilir. Domain yokken sahte canonical/sitemap yok. `noindex` ve `robots.txt` korunuyor.
+- **Örnek içerik:** 2 ülke (Türkiye, Çin), 2 üniversite (Sakarya Üniversitesi, Beijing Language and Culture University), 2 program (Uluslararası İlişkiler — Sakarya; Çince dil kursu — BLCU), 2 makale × 2 dil, 1 taslak makale (yalnız kk). Ücret, burs, sıralama veya garanti yazılmadı; ücret/burs "Нақтыланады / Уточняется". Bilgiler resmî sitelerdeki genel bilgilere dayanır ama **Miras tarafından doğrulanmadığı için tümü `draft`** (ChatGPT denetimi, 10.12.2026): yayın derlemesinde (`dist/`) içerik sayfası, bağlantısı veya metni yok; yalnız taslak önizlemesinde (`dist-drafts/`) "Жоба / Черновик" uyarısıyla görünür.
+- **Sayfalar:** `/{dil}/`, `/{dil}/{ülke}/`, `/{dil}/universities/`, `/{dil}/universities/{slug}/` (programlarla), `/{dil}/articles/`, `/{dil}/articles/{slug}/`, `404`. Nihai ana sayfa, tam katalog ve filtreler kapsam dışı (sonraki görevler).
 
 ### CRM izolasyonu — yapılan kontroller
 
@@ -81,6 +107,7 @@ Karar verildi: **Astro** (bkz. §1). Değerlendirmenin özü:
   1. `app/globals.css` (2. ve 3. satır): `@source not "../website";` ve `@source not "../docs";`. Tailwind bu iki klasörü artık taramıyor. Bu satırlar yalnız derleme aracına talimattır; çıkan CSS'e girmez.
   2. `eslint.config.mjs`: `globalIgnores` listesine `"website/**"`. CRM'nin `pnpm lint` komutu artık yerelde oluşan `website/.astro/` tip dosyalarını taramıyor (önceden 6 hata).
 - **Etkinlik kanıtı (Tailwind):** `website/src/` ve `docs/` içine geçici olarak Tailwind sınıf adları içeren iki deneme dosyası konuldu ve CRM derlendi. Ayarlar varken CSS özeti `5fd40222…` (değişmedi); ayarlar geri alındığında `aca79b14…` (deneme sınıfları CSS'e girdi). Deneme dosyaları silindi, depoya girmedi.
+- **GÖREV 002'de:** CRM kaynak kodu ve ayarları değişmedi (`main` ile fark: `website/`, `docs/` ve kök `README.md` tablosundaki Node satırı). CRM, Node 22.23.5 ile derlendi; CSS özeti yine `5fd40222…`.
 - **Not (yalnız bu bilgisayar):** Depo, adında `İ` harfi geçen bir klasörde olduğu için ESLint'in yok sayma kuralları (`dist/**` dahil hiçbiri) bu yolda çalışmıyor. Bu, Node'un Windows'ta yolları küçük harfe çevirirken `İ` harfini iki karaktere dönüştürmesinden kaynaklanıyor; ayarlardan değil. Lint ölçümleri bu yüzden aynı commit'in ASCII bir yolda açılmış ayrı çalışma kopyasında (`git worktree`) yapıldı. Başka bilgisayarlarda ve GitHub'da bu sorun yoktur.
 
 ## 7. Yönetim paneli planı (karar 2 — sonraki görevler için)
@@ -94,7 +121,7 @@ Panelin işi: Miras'ın üniversiteleri, fiyatları, kabul tarihlerini ve SEO ma
 
 ## 8. Önerilen yol haritası (görev değildir; ChatGPT görev yazarken kullanabilir)
 
-1. İçerik modeli ve sayfa düzeni: content collections (üniversite, makale, iki dil), ana menü, alt bilgi. Node `>=22.23.4` + Astro'nun güncel 7.4.x sürümüne yükseltme (bkz. §10).
+1. ~~İçerik modeli ve sayfa düzeni~~ — GÖREV 002 (Issue #3).
 2. Ana sayfa, Türkiye ve Çin sayfaları (metinler: ChatGPT taslağı → Miras onayı).
 3. Üniversite kataloğu ve 5 filtre (mevcut 5 üniversite verisi taşınabilir).
 4. Makaleler ve teknik SEO (sitemap, hreflang, yapılandırılmış veri). Domain gerekir.
@@ -128,9 +155,32 @@ Ortam: Windows 11, Node 22.14.0, pnpm 11.25.0 (corepack), npm 10.9.2, Chrome (he
 | **Yeni site, ayarlardan sonra** | `npm ci && npm test` | Başarılı: 0 hata / 0 uyarı / 0 ipucu, 3 sayfa, 20/20 kontrol |
 | Bağımlılık güvenliği | `npm audit` | 1 orta önemde bildirim (Astro ≤7.4.6). Bu iskelete uygulanmıyor; bkz. §10 |
 
+**GÖREV 002 testleri** (10.12.2026, denetim düzeltmesinden sonra yeniden). Ortam: Windows 11, **Node 22.23.5**, npm 10.9.9, pnpm 11.25.0, Chrome (Playwright). Ham çıktılar PR yorumunda.
+
+| Test | Komut | Sonuç |
+| --- | --- | --- |
+| Temiz kurulum + tam test | `rm -rf node_modules && npm ci && npm test` | Başarılı (çıkış 0) |
+| Tip kontrolü | `astro check` | 37 dosya: 0 hata, 0 uyarı, 0 ipucu |
+| Birim testleri | `node --test "tests/*.test.ts"` | 43/43: şemalar (4 tür, hatalı veri, **doğrulanmamış içerik yayına alınamaz**), bütünlük (eksik başvuru, yinelenen slug, taslağa bağlanma), **görünürlük (taslak filtresi, boş koleksiyon)**, dil eşleştirmesi, kontrast |
+| Testlerin gerçekten hata yakaladığı | Kurallar geçici olarak bozuldu | Bütünlük kuralı → 3 test düştü. `verifiedAt` kuralı + taslak filtresi → 3 test düştü. Geri alınınca hepsi geçti |
+| Yayın derlemesi | `astro build` | **8 sayfa** (iki dilde ana sayfa, üniversite ve makale listeleri + 404 + kök yönlendirme); içerik sayfası yok |
+| GÖREV 001 duman testi | `scripts/smoke-test.mjs` | 20/20 |
+| Site testi (yayın) | `scripts/site-test.mjs dist` | 369 denetim geçti. Beklentiler içerik dosyalarından okunur: yayınlanmamış hiçbir kaydın sayfası, adresi, başlığı/adı, program adı veya taslak işareti yok; boş listelerde açıklama var; bağlantı, dil, SEO, erişilebilirlik, JS yok |
+| Site testi (taslak önizleme) | `build:drafts` + `site-test.mjs dist-drafts` | 21 sayfa, 1461 denetim geçti: tüm örnek içerik görünür ve her sayfada taslak uyarısı; ilişkiler, kaynaklar, dil eşleştirmesi |
+| Sızıntı denetiminin hata yakaladığı | `dist-drafts/` kopyası yayın çıktısı gibi denetlendi | 43 denetim başarısız oldu (sayfalar, adresler, başlıklar, program adları, taslak işareti), çıkış 1 |
+| Hatalı veriyle gerçek derleme | Geçici bozma, sonra geri alma | Olmayan ülkeye başvuru → "İçerik bütünlük hatası", çıkış 1. Eksik `title.ru` → `InvalidContentEntryDataError`, çıkış 1. **`verifiedAt` olmadan `published`** → `InvalidContentEntryDataError … verifiedAt`, çıkış 1 |
+| Ekran genişlikleri | Playwright: 360/390/768/1366 px | Taslak önizleme 10 sayfa × 4 = 40 ölçüm, yayın çıktısı 7 sayfa × 4 = 28 ölçüm: yatay taşma yok. Görüntüler `docs/gorev-002/` (yayın çıktısının boş listesi dahil) |
+| Klavye | Playwright: Tab sırası (önizleme ve yayın) | İlk Tab "içeriğe atla"; Enter → odak `main`. Tüm bağlantılarda 3 px görünür odak (kartlarda çerçeve kartın kendisine çizilir) |
+| Kontrast (WCAG AA) | `tests/contrast.test.ts` (renkler CSS'ten okunur) | 10 metin çifti: 5.08:1 – 13.11:1 (boş liste kutusu mevcut "koyu mavi / sıcak zemin" çiftini kullanır) |
+| CRM derleme | `pnpm build` (Node 22.23.5) | Başarılı; CSS özeti `5fd40222a12105b576c706d5db3c9a02` (değişmedi) |
+| CRM lint | `pnpm exec eslint app components hooks lib scripts worker db examples` (GÖREV 001 ile aynı komut) | 31 hata / 10 uyarı: GÖREV 001 ile aynı, yeni hata yok |
+| Gizli bilgi / kişisel veri | PR farkı taraması (64 dosya, eklenen tüm satırlar) + derlenmiş çıktı taraması (site testi) | Anahtar kalıbı, `PUBLIC_SITE_BRIDGE_KEY` değeri, `.env`, e-posta, telefon, 12 haneli kimlik no.: 0. `lib/initial-students.ts` değişmedi; içindeki metin değerlerinden hiçbiri değişen dosyalarda yok. Kapsam dışı: depo geçmişinin tamamı ve CRM'nin kendi dosyaları (bu görevde değişmedi) |
+| Bağımlılık güvenliği | `npm audit` | Astro'nun iki bildirimi **kapandı**. Açık: `css-what` (svgo üzerinden), 3 bildirim / 4 orta bulgu; bkz. §10 |
+
 ## 10. Bilinen eksikler ve riskler
 
-- **Astro güvenlik bildirimleri:** GHSA-mh32-jxcr-mh9f (dinamik etiket adlarında XSS; iskelette dinamik etiket yok) ve GHSA-r3h5-4585-7x3w (`@astrojs/node` görsel ucu; bu proje o adaptörü kullanmıyor, çıktı tamamen statik). Düzeltilmiş sürüm Astro ≥7.4.7, o da Node ≥22.23.4 istiyor. Öneri: bir sonraki görevde Node'u ≥22.23.4'e (CRM'nin `>=22.13` şartıyla uyumlu) ve Astro'yu güncel 7.4.x sürümüne yükseltmek.
+- **`css-what` bildirimleri (10.12.2026 yayımlandı):** GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff (orta). Zincir: `astro 7.4.14 → svgo 4.1.0 → css-select 6.0.0 → css-what 7.0.0`. Düzeltilmiş `css-what 8.1.0` var, ama `css-select`'in en yeni sürümü (7.0.0) bile `^8.0.0` istiyor ve `svgo 4.1.0` `css-select ^6` kullanıyor; yani düzeltme henüz Astro zincirine ulaşmadı. `svgo` yalnız derleme sırasında, projenin kendi SVG dosyalarını işlerken çalışır; ziyaretçiye giden koda girmez ve kullanıcı girdisi işlemez. Zorla sürüm değiştirmek (npm `overrides`) onaysız sürüm değişikliği olur ve zinciri bozabilir; yapılmadı. `npm audit fix --force` Astro'yu 5.15.9'a düşürür (kırıcı değişiklik); **çalıştırılmadı**. **Neden derleme ortamıyla sınırlı:** site tamamen statik (sunucu yok); `svgo` yalnız `astro build` sırasında projenin kendi SVG dosyalarını küçültürken çağrılır; ziyaretçi girdisi hiçbir zaman CSS seçici ayrıştırıcısına ulaşmaz; derleme çıktısında istemci JavaScript'i yok (site testi denetliyor). **Karar (ChatGPT denetimi, 10.12.2026):** kayıt altında tut, uyumlu üst sürümü bekle, **canlıya yayından önce yeniden değerlendir**; onaysız bağımlılık değişikliği yapma.
+- ~~**Astro güvenlik bildirimleri:**~~ **Kapandı (GÖREV 002, Astro 7.4.14).** GHSA-mh32-jxcr-mh9f (dinamik etiket adlarında XSS; iskelette dinamik etiket yok) ve GHSA-r3h5-4585-7x3w (`@astrojs/node` görsel ucu; bu proje o adaptörü kullanmıyor, çıktı tamamen statik). Düzeltilmiş sürüm Astro ≥7.4.7, o da Node ≥22.23.4 istiyor. Öneri: bir sonraki görevde Node'u ≥22.23.4'e (CRM'nin `>=22.13` şartıyla uyumlu) ve Astro'yu güncel 7.4.x sürümüne yükseltmek.
 - ~~CRM izolasyonu kalıcı değil~~ — **çözüldü** (04.12.2026, onaylı iki ayar; bkz. §6).
 - CRM `pnpm lint` önceden var olan 29 hata / 9 uyarı veriyor (CRM kaynak kodunda; bu görevde dokunulmadı).
 - CRM'nin canlı sürümü (Sites) GitHub'dan bağımsız; CRM değişiklikleri ayrıca Sites'a aktarılmalı.
@@ -138,7 +188,8 @@ Ortam: Windows 11, Node 22.14.0, pnpm 11.25.0 (corepack), npm 10.9.2, Chrome (he
 - Kişisel verilerin yurt dışında saklanması riski (bkz. §5, karar 4).
 - `lib/initial-students.ts` içinde kaynak kodda kişisel veri.
 - Katalog verisi ve üniversite görsellerinin güncelliği ve lisansı doğrulanmadı.
-- Başlangıç sayfası metinleri geçici taslaktır; Miras onaylamadı.
+- Başlangıç sayfası metinleri geçici taslaktır. GÖREV 002 örnek içerikleri doğrulanmadığı için `draft`; yayına alma süreci README'de.
+- **Node 22.23.5 bu bilgisayarda yan kurulum:** Mevcut Node 22.14.0 kurulumu (içinde başka global araçlar var) bozulmasın diye 22.23.5 ayrı klasöre kuruldu (`C:\Users\alper\AppData\Local\Programs\node-22.23.5`, SHA256 resmî listeyle doğrulandı) ve testlerde o kullanıldı. Diğer geliştiriciler `website/.node-version` sürümünü kullanmalı.
 
 ## 11. Tamamlanan çalışmalar
 
@@ -151,17 +202,13 @@ Ortam: Windows 11, Node 22.14.0, pnpm 11.25.0 (corepack), npm 10.9.2, Chrome (he
 - [x] `.gitignore`: yeni kurallar eklendi, mevcutlar korundu; `website/.gitignore`
 - [x] CRM izolasyonu: onaylı iki ayar (`app/globals.css`, `eslint.config.mjs`) ve testleri
 - [x] ChatGPT nihai denetimi (ONAY), proje sahibi kabulü, PR #1 birleştirmesi (06.12.2026)
+- [x] GÖREV 002: Astro 7.4.14 / Node 22.23.5, içerik modeli (4 koleksiyon, şema + bütünlük denetimi), iki dil eşleştirmesi, ortak bileşenler, tasarım değişkenleri, örnek içerik, testler
 - [ ] Yönetim paneli: sonraki görevler (§7)
 
 ## 12. Sıradaki çalışma
 
-GÖREV 001 tamamlandı. ChatGPT GÖREV 002'yi (İçerik modeli ve ortak sayfa düzeni; §8 madde 1) yazacak; talimat gelmeden başlanmaz.
+GÖREV 002 PR'ı (#4) denetim düzeltmesinden sonra ChatGPT'nin yeniden teknik denetimini ve proje sahibinin kabulünü bekliyor. PR birleştirilmeyecek, Issue #3 kapatılmayacak, GÖREV 003'e başlanmayacak.
 
-**GÖREV 002 ve sonrasına devredilen teknik riskler:**
-1. **Astro güvenlik bildirimleri** (§10): düzeltilmiş Astro sürümü Node `>=22.23.4` istiyor. GÖREV 002'de Node + Astro 7.4.x yükseltmesi önerilir.
-2. **Önceden var olan CRM lint hataları:** 29 hata / 9 uyarı (CRM kaynak kodunda; GÖREV 001'de dokunulmadı).
-3. **CRM canlı sürümü (Sites) GitHub'dan bağımsız:** `main`'e giren CRM ayar değişiklikleri Sites'a ayrıca aktarılmalı (yalnız geliştirme aracı ayarları; çalışmayı etkilemez).
-4. **`PUBLIC_SITE_BRIDGE_KEY` doğrulanmadı** (karar 3, form görevinde).
-5. **Kişisel veri / hukuk** (karar 4): hukukçu onayı olmadan gerçek müşteri verisi toplanmaz; `lib/initial-students.ts` kaynak kodda kişisel veri içeriyor.
-6. **İçerik:** başlangıç metinleri geçici taslak; katalog verisi ve görsel lisansları doğrulanmadı. Domain yok (sitemap, hreflang, `site` ayarı).
-7. **Doğrulama sınırı:** ChatGPT testleri kendisi çalıştıramıyor; GitHub Actions ile otomatik test önerisi ayrı görev olarak bekliyor.
+**Önerilen sonraki adımlar (görev değildir):** nihai ana sayfa ve ülke sayfası metinleri (ChatGPT taslağı → Miras onayı); örnek içeriklerin resmî kaynaktan doğrulanıp proje sahibi onayıyla `published` + `verifiedAt` yapılması (README süreci); mevcut CRM kataloğundaki 5 Türk üniversitesinin yeni modele taşınması; yönetim paneli (§7) — içerik dosyaları panelin düzenleyebileceği biçimde (JSON + Markdown) kuruldu.
+
+**Açık riskler:** `css-what` bildirimleri (§10); CRM lint hataları (önceden var); CRM canlı sürümü GitHub'dan bağımsız; `PUBLIC_SITE_BRIDGE_KEY` doğrulanmadı (karar 3); kişisel veri / hukuk (karar 4); örnek içerik doğrulanmadı (taslakta); domain yok; ChatGPT testleri kendisi çalıştıramıyor (GitHub Actions önerisi kapsam dışı).

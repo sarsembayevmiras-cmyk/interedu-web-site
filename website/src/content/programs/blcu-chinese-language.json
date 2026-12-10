@@ -1,0 +1,9 @@
+{
+  "university": "blcu",
+  "field": { "kk": "Қытай тілі (ұзақ мерзімді тілдік курс)", "ru": "Китайский язык (долгосрочный языковой курс)" },
+  "level": "language",
+  "language": "zh",
+  "duration": { "kk": "Бір семестрден бір оқу жылына дейін", "ru": "От одного семестра до одного учебного года" },
+  "source": { "title": "BLCU — Admission", "url": "https://admission.blcu.edu.cn/" },
+  "status": "draft"
+}

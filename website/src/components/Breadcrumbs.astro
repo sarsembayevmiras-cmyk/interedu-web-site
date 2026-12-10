@@ -1,0 +1,43 @@
+---
+// Konum yolu. Son öğe geçerli sayfadır (bağlantısız, aria-current="page").
+import { t, type Lang } from "../i18n/index.ts";
+export interface Crumb {
+  label: string;
+  href?: string;
+}
+interface Props {
+  lang: Lang;
+  items: Crumb[];
+}
+const { lang, items } = Astro.props;
+---
+
+<nav class="breadcrumbs" aria-label={t(lang).breadcrumbs}>
+  <ol>
+    {
+      items.map((c, i) => (
+        <li>
+          {c.href && i < items.length - 1 ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ie-space-1) var(--ie-space-2);
+    list-style: none;
+    padding: 0;
+    margin: var(--ie-space-6) 0 var(--ie-space-4);
+    font-size: var(--ie-text-sm);
+    color: var(--ie-muted);
+  }
+  .breadcrumbs li + li::before {
+    content: "/";
+    margin-right: var(--ie-space-2);
+    color: var(--ie-muted);
+  }
+</style>

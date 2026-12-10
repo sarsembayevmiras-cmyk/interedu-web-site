@@ -1,0 +1,60 @@
+---
+import Container from "./Container.astro";
+import { paths, t, type Lang } from "../i18n/index.ts";
+import { getSiteData } from "../lib/content.ts";
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ui = t(lang);
+const { countries } = await getSiteData();
+---
+
+<footer class="site-footer">
+  <Container>
+    <p class="site-footer__brand">Inter Edu</p>
+    <p class="site-footer__note">{ui.footerNote}</p>
+    <ul class="site-footer__links">
+      {
+        countries.map((c) => (
+          <li>
+            <a href={paths.country(lang, c.data.slug)}>{c.data.title[lang]}</a>
+          </li>
+        ))
+      }
+      <li><a href={paths.universities(lang)}>{ui.universities}</a></li>
+      <li><a href={paths.articles(lang)}>{ui.articles}</a></li>
+    </ul>
+  </Container>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--ie-space-12);
+    padding-block: var(--ie-space-8);
+    background: var(--ie-navy);
+    color: var(--ie-on-dark);
+  }
+  .site-footer__brand {
+    font-weight: 800;
+    font-size: var(--ie-text-lg);
+    margin-bottom: var(--ie-space-2);
+  }
+  .site-footer__note {
+    max-width: var(--ie-prose);
+  }
+  .site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ie-space-2) var(--ie-space-6);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .site-footer a {
+    color: var(--ie-on-dark);
+  }
+  .site-footer a:focus-visible {
+    outline-color: var(--ie-warm);
+  }
+</style>

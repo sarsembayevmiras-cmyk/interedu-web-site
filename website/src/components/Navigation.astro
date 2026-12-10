@@ -1,0 +1,60 @@
+---
+// Ana menü (PROJE.md §6): ülkeler, üniversiteler, makaleler. JavaScript'siz; dar ekranda satır kayar.
+import { paths, t, type Lang } from "../i18n/index.ts";
+import { getSiteData } from "../lib/content.ts";
+interface Props {
+  lang: Lang;
+  /** Hangi menü öğesinin etkin olduğunu belirlemek için geçerli adres. */
+  current: string;
+}
+const { lang, current } = Astro.props;
+const ui = t(lang);
+const { countries } = await getSiteData();
+const items = [
+  ...countries.map((c) => ({ href: paths.country(lang, c.data.slug), label: c.data.title[lang] })),
+  { href: paths.universities(lang), label: ui.universities },
+  { href: paths.articles(lang), label: ui.articles },
+];
+const state = (href: string) => (current === href ? "page" : current.startsWith(href) ? "true" : undefined);
+---
+
+<nav class="main-nav" aria-label={ui.mainNav}>
+  <ul>
+    {
+      items.map((i) => (
+        <li>
+          <a href={i.href} aria-current={state(i.href)}>
+            {i.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .main-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ie-space-1) var(--ie-space-4);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .main-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--ie-navy);
+    text-decoration: none;
+    font-weight: 500;
+    border-bottom: 3px solid transparent;
+  }
+  .main-nav a:hover {
+    border-bottom-color: var(--ie-border);
+  }
+  .main-nav a[aria-current] {
+    border-bottom-color: var(--ie-warm);
+    font-weight: 700;
+  }
+</style>

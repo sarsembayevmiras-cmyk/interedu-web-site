@@ -1,6 +1,6 @@
 ---
 // Kök adres varsayılan dile (Kazakça) yönlendirir. Statik barındırmada çalışması için
-// meta yenileme ve canonical kullanılır; barındırma seçilince sunucu yönlendirmesi eklenebilir.
+// meta yenileme kullanılır (domain yokken canonical yazılmaz); barındırma seçilince sunucu yönlendirmesi eklenebilir.
 const target = "/kk/";
 ---
 
@@ -12,7 +12,6 @@ const target = "/kk/";
     <title>Inter Edu</title>
     <meta name="robots" content="noindex, nofollow" />
     <meta http-equiv="refresh" content={`0; url=${target}`} />
-    <link rel="canonical" href={target} />
   </head>
   <body>
     <p><a href={target}>Inter Edu</a> · <a href="/ru/">Русский</a></p>

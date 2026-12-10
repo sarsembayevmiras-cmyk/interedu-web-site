@@ -1,0 +1,87 @@
+---
+// İçerik kartı: başlık bağlantısı, isteğe bağlı üst bilgi, görsel ve kısa metin.
+// Görsel verilirse alt metni zorunludur (erişilebilirlik).
+interface Props {
+  href: string;
+  title: string;
+  level?: 2 | 3;
+  meta?: string;
+  image?: { src: string; alt: string };
+  badge?: string;
+}
+const { href, title, level = 3, meta, image, badge } = Astro.props;
+const Heading = `h${level}` as "h2" | "h3";
+---
+
+<article class="card">
+  {image && <img class="card__img" src={image.src} alt={image.alt} loading="lazy" decoding="async" />}
+  <div class="card__body">
+    {badge && <p class="card__badge">{badge}</p>}
+    {meta && <p class="card__meta">{meta}</p>}
+    <Heading class="card__title"><a href={href}>{title}</a></Heading>
+    <div class="card__text"><slot /></div>
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--ie-border);
+    border-radius: var(--ie-radius-lg);
+    background: var(--ie-bg);
+    overflow: hidden;
+  }
+  .card:hover {
+    border-color: var(--ie-blue);
+  }
+  .card:focus-within {
+    outline: var(--ie-focus);
+    outline-offset: 2px;
+  }
+  .card__img {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    width: 100%;
+  }
+  .card__body {
+    padding: var(--ie-space-4) var(--ie-space-6) var(--ie-space-6);
+  }
+  .card__title {
+    font-size: var(--ie-text-lg);
+    margin: 0 0 var(--ie-space-2);
+  }
+  .card__title a {
+    color: var(--ie-navy);
+    text-decoration: none;
+  }
+  /* Kartın tamamı tıklanabilir; odak çerçevesi karta çizilir. */
+  .card__title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .card__title a:focus-visible {
+    outline: none;
+  }
+  .card__meta {
+    font-size: var(--ie-text-sm);
+    color: var(--ie-muted);
+    margin: 0 0 var(--ie-space-1);
+  }
+  .card__badge {
+    display: inline-block;
+    font-size: var(--ie-text-sm);
+    font-weight: 600;
+    padding: 0 var(--ie-space-2);
+    border-left: 4px solid var(--ie-warm);
+    background: var(--ie-warm-bg);
+    margin: 0 0 var(--ie-space-2);
+  }
+  .card__text :global(p) {
+    margin: 0;
+    color: var(--ie-muted);
+  }
+</style>

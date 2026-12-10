@@ -1,0 +1,43 @@
+---
+// Resmî kaynaklar ve doğrulama tarihi. Doğrulama tarihi yoksa bu açıkça yazılır.
+import { formatDate, t, type Lang } from "../i18n/index.ts";
+interface Props {
+  lang: Lang;
+  sources: { title: string; url: string }[];
+  verifiedAt?: Date;
+  /** Bölüm başlığı düzeyi (sayfanın başlık hiyerarşisine göre). */
+  level?: 2 | 3 | 4;
+}
+const { lang, sources, verifiedAt, level = 2 } = Astro.props;
+const ui = t(lang);
+const Heading = `h${level}` as "h2" | "h3" | "h4";
+---
+
+<section class="sources">
+  <Heading>{ui.sources}</Heading>
+  {
+    sources.length > 0 && (
+      <ul>
+        {sources.map((s) => (
+          <li>
+            <a href={s.url} rel="noopener">
+              {s.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  <p class="sources__verified">
+    {verifiedAt ? `${ui.verifiedAt}: ${formatDate(lang, verifiedAt)}` : ui.notVerified}
+  </p>
+</section>
+
+<style>
+  .sources {
+    font-size: var(--ie-text-sm);
+  }
+  .sources__verified {
+    color: var(--ie-muted);
+  }
+</style>

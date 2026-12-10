@@ -8,48 +8,97 @@ Proje kararları: [`../docs/PROJE.md`](../docs/PROJE.md) · Güncel durum: [`../
 
 ## Gerekenler
 
-- Node.js **>=22.13.0** (npm Node ile birlikte gelir)
-- Astro `7.3.8` (sürüm sabitlendi; nedeni `docs/DURUM.md` dosyasında)
+- Node.js **>=22.23.4** (önerilen `22.23.5`, bkz. `.node-version`; npm Node ile birlikte gelir)
+- Astro `7.4.14` (sürüm sabit; proje sahibi onayı 10.12.2026, bkz. `docs/DURUM.md`)
 
 ## Kurulum ve çalıştırma
 
 ```sh
 cd website
 npm ci             # bağımlılıkları package-lock.json'a göre kurar
-npm run dev        # geliştirme sunucusu: http://127.0.0.1:4321/
+npm run dev        # geliştirme sunucusu (taslaklar dahil): http://127.0.0.1:4321/
 ```
 
 | Komut | Ne yapar |
 | --- | --- |
-| `npm run dev` | Geliştirme sunucusu, değişiklikler anında görünür |
-| `npm run build` | Statik siteyi `website/dist/` klasörüne üretir |
-| `npm run preview` | Derlenmiş siteyi yerelde sunar: http://127.0.0.1:4321/ |
+| `npm run dev` | Geliştirme sunucusu; değişiklikler anında görünür, **taslaklar görünür** |
+| `npm run build` | Yayın derlemesi → `dist/` (**taslaklar hariç**) |
+| `npm run preview` | `dist/` klasörünü yerelde sunar: http://127.0.0.1:4321/ |
+| `npm run build:drafts` | Taslak önizleme derlemesi → `dist-drafts/` (taslaklar dahil, sayfada "Жоба / Черновик" uyarısı) |
+| `npm run preview:drafts` | `dist-drafts/` klasörünü yerelde sunar |
 | `npm run check` | Astro ve TypeScript tip kontrolü |
-| `npm test` | Tip kontrolü + derleme + duman testi (`scripts/smoke-test.mjs`) |
+| `npm run test:unit` | Birim testleri (`tests/`): şemalar, hatalı veri, ilişkiler, dil eşleştirmesi, renk kontrastı |
+| `npm test` | Hepsi: tip kontrolü → birim testleri → yayın derlemesi → duman testi → site testi → taslak derlemesi → site testi |
 
 ## Adresler
 
 | Adres | İçerik |
 | --- | --- |
 | `/` | Varsayılan dile (`/kk/`) yönlendirir |
-| `/kk/` | Kazakça başlangıç sayfası |
-| `/ru/` | Rusça başlangıç sayfası |
+| `/kk/`, `/ru/` | Başlangıç sayfası (nihai ana sayfa sonraki görevde) |
+| `/{dil}/{ülke}/` | Ülke sayfası (ör. `/kk/turkey/`, `/ru/china/`) |
+| `/{dil}/universities/` | Üniversite listesi |
+| `/{dil}/universities/{slug}/` | Üniversite ve programları (ör. `/ru/universities/sakarya/`) |
+| `/{dil}/articles/` | Makale listesi |
+| `/{dil}/articles/{slug}/` | Makale; slug dile göre farklı olabilir (ör. `/kk/articles/turkiyaga-tusu-qadamdary/`) |
+
+## İçerik nasıl düzenlenir
+
+İçerik kod değil, `src/content/` altındaki dosyalardır. Yönetim paneli (sonraki görev) de bu dosyaları düzenleyecek.
+
+| Tür | Dosya | Not |
+| --- | --- | --- |
+| Ülke | `src/content/countries/<kimlik>.json` | İki dil aynı dosyada (`"kk"`, `"ru"`) |
+| Üniversite | `src/content/universities/<kimlik>.json` | `"country": "turkey"` → ülkenin kimliği |
+| Program | `src/content/programs/<kimlik>.json` | `"university": "sakarya"` → üniversitenin kimliği |
+| Makale | `src/content/articles/kk/<ad>.md`, `.../ru/<ad>.md` | Her dil ayrı dosya; **aynı `translationKey`** ile eşleşir |
+
+- **Kimlik** dosya adıdır (uzantısız). İlişkiler kimlikle kurulur; `slug` yalnız sayfa adresidir.
+- **Durum:** `"status": "draft"` (taslak) veya `"published"` (yayında). Taslaklar `npm run build` çıktısına (`dist/`) hiç girmez: sayfası, menü bağlantısı, kartı, başlığı yoktur. Yalnız `npm run dev` ve `npm run build:drafts` ile görünür.
+- **Yeni içerik her zaman `draft` olarak eklenir.** Doğrulanmamış içerik yayına alınamaz: `published` kayıt en az bir resmî kaynak (`sources`) ve doğrulama tarihi (`verifiedAt`, `YYYY-AA-GG`) içermek zorundadır; eksikse derleme durur.
+- Yayındaki kayıt taslak bir kayda bağlanamaz (ör. yayındaki üniversitenin ülkesi de yayında olmalı); bağlanırsa derleme durur.
+- Bir koleksiyonda yayında kayıt yoksa liste sayfası "hazırlanıyor" açıklaması gösterir; menüde o ülkenin bağlantısı çıkmaz.
+
+### İçeriği yayına alma (doğrulama süreci)
+
+1. **Taslak hazırlanır:** `"status": "draft"`, `verifiedAt` yok. `npm run dev` veya `npm run build:drafts && npm run preview:drafts` ile "Жоба / Черновик" uyarısıyla önizlenir.
+2. **Kaynak kontrolü:** Her bilgi `sources` içindeki resmî sayfayla (üniversite, bakanlık, resmî burs portalı) karşılaştırılır. Kaynakta olmayan bilgi silinir; ücret, burs, sıralama veya garanti uydurulmaz.
+3. **Proje sahibi onayı:** Miras metni ve kaynakları kontrol edip yayına uygun olduğunu yazılı olarak (PR yorumunda) onaylar.
+4. **Yayına alma:** Aynı PR'da `"status": "published"` ve `"verifiedAt": "<kontrol tarihi>"` yazılır. İlişkili kayıtlar (ör. üniversite → ülke, makale → üniversite) da yayında olmalı; değilse derleme hangi bağlantının sorunlu olduğunu söyler.
+5. **Doğrulama:** `npm test` geçmeli; PR ChatGPT denetiminden ve proje sahibi kabulünden sonra birleştirilir.
+6. **Güncellik:** Bilgi değiştiğinde (yeni akademik yıl, kural değişikliği) kaynak yeniden kontrol edilir ve `verifiedAt` güncellenir.
+- **Ücret ve burs** bilinmiyorsa yazılmaz; sayfada "Нақтыланады / Уточняется" görünür. Ücret yazılırsa akademik yıl zorunludur. **Uydurma ücret, burs, sıralama veya garanti yazılmaz.**
+- Alanların tam listesi ve kuralları: `src/content/schemas.ts`. Hatalı veri (eksik çeviri, yanlış tarih, olmayan kayda başvuru, yinelenen slug) derlemeyi durdurur ve hatayı Türkçe açıklar.
 
 ## Klasör yapısı
 
 ```
 website/
-  astro.config.mjs     Astro ayarları (diller: kk, ru)
-  src/i18n/ui.json     Arayüz metinleri (iki dil)
-  src/layouts/         Ortak sayfa iskeleti (başlık, dil geçişi)
-  src/pages/           Sayfalar: index (yönlendirme), kk/, ru/
-  public/              Doğrudan sunulan dosyalar (robots.txt, favicon)
-  scripts/smoke-test.mjs  Derleme sonrası temel kontroller
+  astro.config.mjs          Astro ayarları (diller: kk, ru; trailingSlash: always)
+  src/content.config.ts     İçerik koleksiyonları (Astro Content Collections)
+  src/content/schemas.ts    Alan tanımları ve doğrulama kuralları
+  src/content/…             İçerik dosyaları (yukarıdaki tablo)
+  src/lib/integrity.ts      Kayıtlar arası denetim (eksik başvuru, yinelenen slug, taslağa bağlanma)
+  src/lib/content.ts        Sayfaların içerik erişimi
+  src/lib/visibility.ts     Hangi içeriğin hangi derlemede görüneceği (taslak filtresi)
+  src/i18n/                 Arayüz metinleri (ui.json) ve dil yardımcıları (adresler, dil eşleştirmesi)
+  src/styles/global.css     Ortak tasarım değişkenleri (renk, yazı, boşluk, odak)
+  src/components/           Header, Footer, Navigation, LanguageSwitcher, Container, Breadcrumbs,
+                            Button, Card, SEO, SourceList, DraftNotice
+  src/layouts/Base.astro    Ortak sayfa düzeni
+  src/pages/                Sayfalar ([lang]/…, 404, kök yönlendirme)
+  public/                   Doğrudan sunulan dosyalar (robots.txt, favicon)
+  tests/                    Birim testleri (node --test)
+  scripts/smoke-test.mjs    Temel derleme kontrolleri (GÖREV 001'den, 20 kontrol)
+  scripts/site-test.mjs     Derlenmiş sitenin kapsamlı testi; beklentileri içerik dosyalarından okur
+                            (yayınlanmamış içerik sızıntısı, bağlantılar, dil, SEO, erişilebilirlik)
+  scripts/build-drafts.mjs  Taslak önizleme derlemesi
 ```
 
 ## Bilinen ortam notları
 
 - Site yayından önce **arama motorlarına kapalıdır** (`noindex` ve `robots.txt`). Yayın görevinde açılacak.
-- Domain henüz alınmadı. Alınınca `astro.config.mjs` içindeki `site` ayarı doldurulacak (sitemap ve hreflang için).
+- Domain henüz alınmadı. Alınınca `astro.config.mjs` içindeki `site` ayarı doldurulacak; canonical ve hreflang etiketleri o zaman otomatik üretilir (`src/components/SEO.astro`). Domain yokken sahte adres veya sitemap üretilmez.
 - Henüz form, CRM bağlantısı, analitik veya istemci JavaScript'i yok.
-- Gizli bilgiler (`.env`, API anahtarları) asla depoya eklenmez. Gerekirse değer içermeyen `.env.example` kullanılır.
+- Örnek içerikler (2 ülke, 2 üniversite, 2 program, 2 makale × 2 dil, 1 taslak makale) doğrulanmadığı için **hepsi `draft`**'tır; yayın derlemesinde (`dist/`) içerik sayfası yoktur, yalnız ana sayfa, boş listeler ve 404 vardır. Önizleme: `npm run build:drafts && npm run preview:drafts`.
+- Gizli bilgiler (`.env`, API anahtarları) asla depoya eklenmez.

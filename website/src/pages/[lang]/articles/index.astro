@@ -1,0 +1,56 @@
+---
+import Base from "../../../layouts/Base.astro";
+import Card from "../../../components/Card.astro";
+import { LANGS, alternates, formatDate, paths, t, type Lang } from "../../../i18n/index.ts";
+import { articlesIn, getSiteData } from "../../../lib/content.ts";
+
+export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang } }));
+
+const lang = Astro.params.lang as Lang;
+const ui = t(lang);
+const d = await getSiteData();
+const list = articlesIn(d, lang);
+---
+
+<Base
+  lang={lang}
+  title={ui.articles}
+  description={ui.articlesLead}
+  alternates={alternates(Object.fromEntries(LANGS.map((l) => [l, paths.articles(l)])), paths.home)}
+  breadcrumbs={[{ label: ui.articles }]}
+>
+  <h1>{ui.articles}</h1>
+  <p class="lead">{ui.articlesLead}</p>
+  {
+    list.length === 0 ? (
+      <p class="empty">{ui.emptyArticles}</p>
+    ) : (
+      <ul class="grid">
+        {
+          list.map((a) => (
+            <li>
+              <Card
+                level={2}
+                href={paths.article(lang, a.data.slug)}
+                title={a.data.title}
+                meta={`${ui.categoryNames[a.data.category]} · ${formatDate(lang, a.data.publishedAt)}`}
+                badge={a.data.status === "draft" ? ui.draftBadge : undefined}
+              >
+                <p>{a.data.summary}</p>
+              </Card>
+            </li>
+          ))
+        }
+      </ul>
+    )
+  }
+</Base>
+
+<style>
+  .empty {
+    padding: var(--ie-space-4);
+    border-left: 4px solid var(--ie-warm);
+    background: var(--ie-warm-bg);
+    max-width: var(--ie-prose);
+  }
+</style>

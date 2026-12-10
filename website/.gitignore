@@ -1,6 +1,7 @@
 # Bağımlılıklar ve derleme çıktıları
 node_modules/
 dist/
+dist-drafts/
 .astro/
 
 # Ortam dosyaları ve gizli bilgiler (gerçek değerler asla depoya girmez)
