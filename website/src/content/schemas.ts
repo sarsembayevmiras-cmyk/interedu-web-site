@@ -44,6 +44,72 @@ const publishedRules = (d: { status: string; sources?: unknown[]; verifiedAt?: D
   }
 };
 
+/** Başlık + metin çifti: süreç adımı, SSS (başlık = soru), avantaj kartı. */
+export const item = z.strictObject({ title: localized, text: localized });
+
+/**
+ * Sayfa bölümleri (src/content/sections/<kimlik>.json): ana sayfa ve ülke sayfalarındaki pazarlama metinleri.
+ * Kimlik dosya adıdır ve SECTION_IDS listesinden biri olmalıdır (src/lib/integrity.ts denetler).
+ */
+export const SECTION_IDS = ["hero", "services", "why", "process", "faq", "stories", "cta"] as const;
+export type SectionId = (typeof SECTION_IDS)[number];
+
+/**
+ * Pazarlama metni yayın kuralı (PROJE.md §8: ChatGPT yazar → resmî verilerle karşılaştırılır → Miras onaylar → yayın).
+ * "published" bölüm proje sahibinin onay tarihini (approvedAt) taşımalı. Olgusal iddia içeren bölüm kaynak da göstermeli.
+ */
+const approvedRules = (d: { status: string; approvedAt?: Date }, ctx: z.RefinementCtx) => {
+  if (d.status === "published" && !d.approvedAt) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["approvedAt"],
+      message: "Yayındaki bölüm proje sahibinin onay tarihini (approvedAt) içermeli; onaysız metin taslak kalır",
+    });
+  }
+};
+
+/**
+ * Olgusal iddia kuralı (GÖREV 003 düzeltmesi): her bölüm `claims` alanında türünü açıkça bildirir.
+ * - "none": yalnız Inter Edu'nun kendi hizmetini/yaklaşımını anlatır; dış dünya hakkında olgu içermez.
+ * - "factual": sınav, burs, vize, kabul koşulu gibi doğrulanabilir bilgi içerir. Taslakta bile
+ *   en az bir resmî kaynak zorunlu; yayında ayrıca resmî kaynaklarla son kontrol tarihi (verifiedAt) zorunlu.
+ */
+const factualRules = (
+  d: { claims: string; status: string; sources: unknown[]; verifiedAt?: Date },
+  ctx: z.RefinementCtx,
+) => {
+  if (d.claims !== "factual") return;
+  if (d.sources.length === 0) {
+    ctx.addIssue({ code: "custom", path: ["sources"], message: "Olgusal iddia içeren bölüm en az bir resmî kaynak göstermeli" });
+  }
+  if (d.status === "published" && !d.verifiedAt) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["verifiedAt"],
+      message: "Olgusal iddia içeren yayındaki bölüm doğrulama tarihi (verifiedAt) içermeli",
+    });
+  }
+};
+
+export const section = z
+  .strictObject({
+    title: localized,
+    intro: localized.optional(),
+    items: z.array(item).default([]),
+    /** Zorunlu ve varsayılansız: yazar bölümün olgusal iddia içerip içermediğini açıkça bildirmeli. */
+    claims: z.enum(["none", "factual"]),
+    sources: z.array(source).default([]),
+    /** Olgusal bilgilerin resmî kaynaklarla son kontrol tarihi. "factual" bölüm için yayında zorunlu. */
+    verifiedAt: isoDate.optional(),
+    /** Proje sahibinin metni yazılı onayladığı tarih (PR yorumu). Yayın için zorunlu. */
+    approvedAt: isoDate.optional(),
+    /** Yalnız "stories": her hikâye için yayın izni alındığı belgelenmeli (PROJE.md §4). */
+    consentDocumented: z.boolean().optional(),
+    status,
+  })
+  .superRefine(approvedRules)
+  .superRefine(factualRules);
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function makeSchemas(ref: (collection: "countries" | "universities") => z.ZodType<any>) {
   const country = z
@@ -56,6 +122,13 @@ export function makeSchemas(ref: (collection: "countries" | "universities") => z
       description: localized,
       educationSystem: localized,
       admissionRequirements: localized,
+      /** Başvuru süreci adımları (sırayla). Boşsa bölüm gösterilmez. */
+      process: z.array(item).default([]),
+      /** Sık sorulan sorular (title = soru, text = yanıt). Boşsa bölüm gösterilmez. */
+      faq: z.array(item).default([]),
+      /** Burs/grant ve maliyet: yalnız resmî kaynaktan doğrulanmış genel bilgi. Yoksa "hazırlanıyor" gösterilir. */
+      scholarships: localized.optional(),
+      costs: localized.optional(),
       seo,
       sources: z.array(source),
       verifiedAt: isoDate.optional(),
@@ -74,6 +147,8 @@ export function makeSchemas(ref: (collection: "countries" | "universities") => z
       levels: z.array(z.enum(LEVELS)).min(1),
       website: z.url({ protocol: /^https?$/ }),
       description: localized,
+      /** Ana sayfada "öne çıkan üniversiteler" bölümünde gösterilir (yalnız yayındaysa). */
+      featured: z.boolean().default(false),
       image: z
         .strictObject({
           src: z.string().regex(/^\/[^\s]+\.(jpg|jpeg|png|webp|avif|svg)$/),
@@ -152,5 +227,5 @@ export function makeSchemas(ref: (collection: "countries" | "universities") => z
       }
     });
 
-  return { country, university, program, article };
+  return { country, university, program, article, section };
 }

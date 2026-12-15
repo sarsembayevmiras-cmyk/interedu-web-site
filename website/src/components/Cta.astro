@@ -1,0 +1,74 @@
+---
+// Başvuru çağrısı (CTA). Gerçek form ve CRM bağlantısı sonraki görevde (karar 3, 4).
+// O zamana kadar: çalışmayan bağlantı veya sahte "gönderildi" mesajı yok; formun henüz açılmadığı açıkça yazılır
+// ve ziyaretçi çalışan sayfalara (üniversiteler, makaleler) yönlendirilir.
+import Button from "./Button.astro";
+import { paths, t, type Lang } from "../i18n/index.ts";
+interface Props {
+  lang: Lang;
+  title: string;
+  intro?: string;
+  draft?: boolean;
+  /** Bölüm kimliği; sayfa içinde tek CTA olmalı. */
+  id?: string;
+}
+const { lang, title, intro, draft = false, id = "apply" } = Astro.props;
+const ui = t(lang);
+---
+
+<section id={id} class="cta" aria-labelledby={`${id}-title`}>
+  {draft && <p class="cta__draft">{ui.draftTextBadge}</p>}
+  <h2 id={`${id}-title`} class="cta__title">{title}</h2>
+  {intro && <p class="cta__intro">{intro}</p>}
+  <p class="cta__status" data-cta-status>
+    <strong>{ui.ctaStatusTitle}</strong>
+    {ui.ctaStatusText}
+  </p>
+  <div class="cta__actions">
+    <Button href={paths.universities(lang)} variant="light">{ui.ctaBrowseUniversities}</Button>
+    <Button href={paths.articles(lang)} variant="outline-light">{ui.ctaBrowseArticles}</Button>
+  </div>
+</section>
+
+<style>
+  .cta {
+    margin-block: var(--ie-space-12) 0;
+    padding: var(--ie-space-8) var(--ie-space-6);
+    border-radius: var(--ie-radius-lg);
+    background: var(--ie-navy);
+    color: var(--ie-on-dark);
+  }
+  .cta__title {
+    margin-top: 0;
+    color: var(--ie-on-dark);
+  }
+  .cta__intro {
+    font-size: var(--ie-text-lg);
+    max-width: var(--ie-prose);
+  }
+  .cta__draft {
+    display: inline-block;
+    font-size: var(--ie-text-sm);
+    font-weight: 600;
+    padding: 0 var(--ie-space-2);
+    background: var(--ie-warm-bg);
+    color: var(--ie-navy);
+    margin: 0 0 var(--ie-space-2);
+  }
+  .cta__status {
+    display: grid;
+    gap: var(--ie-space-1);
+    max-width: var(--ie-prose);
+    padding: var(--ie-space-3) var(--ie-space-4);
+    border-left: 4px solid var(--ie-warm);
+    background: rgb(255 255 255 / 0.08);
+  }
+  .cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ie-space-3);
+  }
+  .cta :global(a:focus-visible) {
+    outline-color: var(--ie-warm);
+  }
+</style>

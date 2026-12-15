@@ -1,5 +1,5 @@
 // Astro Content Collections tanımı. Şemalar: src/content/schemas.ts
-// Veriler: src/content/{countries,universities,programs}/*.json ve src/content/articles/{kk,ru}/*.md
+// Veriler: src/content/{countries,universities,programs,sections}/*.json ve src/content/articles/{kk,ru}/*.md
 // Kayıt kimliği (id) her zaman dosya yolundan gelir (ör. "turkey", "kk/qujattar-tizimi"); `slug` alanı yalnız
 // sayfa adresi içindir. Böylece adres değişse bile ilişkiler (ör. "country": "turkey") bozulmaz.
 import { defineCollection, reference } from "astro:content";
@@ -16,4 +16,5 @@ export const collections = {
   universities: defineCollection({ loader: files("universities", "*.json"), schema: s.university }),
   programs: defineCollection({ loader: files("programs", "*.json"), schema: s.program }),
   articles: defineCollection({ loader: files("articles", "{kk,ru}/*.md"), schema: s.article }),
+  sections: defineCollection({ loader: files("sections", "*.json"), schema: s.section }),
 };

@@ -3,6 +3,7 @@ import { getCollection, type CollectionEntry } from "astro:content";
 import { checkIntegrity, refId } from "./integrity.ts";
 import { shouldShowDrafts, visibleEntries } from "./visibility.ts";
 import { LANGS, type Lang } from "../i18n/index.ts";
+import { LEVELS, type SectionId } from "../content/schemas.ts";
 
 /**
  * Taslaklar normal yayın derlemesine (npm run build → dist/) girmez.
@@ -16,6 +17,7 @@ export type Country = CollectionEntry<"countries">;
 export type University = CollectionEntry<"universities">;
 export type Program = CollectionEntry<"programs">;
 export type Article = CollectionEntry<"articles">;
+export type Section = CollectionEntry<"sections">;
 
 let cache: Promise<SiteData> | undefined;
 export interface SiteData {
@@ -23,6 +25,8 @@ export interface SiteData {
   universities: University[];
   programs: Program[];
   articles: Article[];
+  /** Görünür bölümler, kimliğe göre. Taslak bölüm yayın derlemesinde yoktur → sayfa o bölümü göstermez. */
+  sections: Partial<Record<SectionId, Section>>;
 }
 
 async function load(): Promise<SiteData> {
@@ -31,6 +35,7 @@ async function load(): Promise<SiteData> {
     universities: await getCollection("universities"),
     programs: await getCollection("programs"),
     articles: await getCollection("articles"),
+    sections: await getCollection("sections"),
   };
   // Bütünlük her zaman taslaklar dahil tüm içerik üzerinde denetlenir.
   const errors = checkIntegrity(all);
@@ -43,6 +48,7 @@ async function load(): Promise<SiteData> {
     universities: visible(all.universities).sort(byTitle),
     programs: visible(all.programs),
     articles: visible(all.articles).sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()),
+    sections: Object.fromEntries(visible(all.sections).map((s) => [s.id, s])),
   };
 }
 
@@ -54,6 +60,15 @@ export const universitiesIn = (d: SiteData, c: Country) => d.universities.filter
 export const articlesIn = (d: SiteData, lang: Lang) => d.articles.filter((a) => a.data.lang === lang);
 export const articlesAbout = (d: SiteData, lang: Lang, pred: (a: Article) => boolean) =>
   articlesIn(d, lang).filter(pred);
+
+/** Ana sayfadaki öne çıkan üniversiteler (görünür ve featured). */
+export const featuredUniversities = (d: SiteData) => d.universities.filter((u) => u.data.featured);
+
+/** Ülkede sunulan eğitim seviyeleri: görünür üniversitelerin seviyelerinden, sabit sırada. */
+export const levelsIn = (d: SiteData, c: Country) => {
+  const set = new Set(universitiesIn(d, c).flatMap((u) => u.data.levels));
+  return LEVELS.filter((l) => set.has(l));
+};
 
 /** Makalenin diğer dillerdeki sürümleri (ortak translationKey ile). */
 export function articleTranslations(d: SiteData, a: Article): Partial<Record<Lang, Article>> {

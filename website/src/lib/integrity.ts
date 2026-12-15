@@ -2,6 +2,8 @@
 // Astro'nun reference() alanı başvurulan kaydın var olup olmadığını denetlemez; bu denetim burada yapılır.
 // Derleme sırasında (src/lib/content.ts) çalışır; hata varsa derleme durur. Birim testleri: tests/integrity.test.ts
 
+import { SECTION_IDS } from "../content/schemas.ts";
+
 export type Ref = string | { id: string };
 export interface Entry<T> {
   id: string;
@@ -15,7 +17,9 @@ export interface IntegrityInput {
   universities: Entry<Base & { slug: string; country: Ref }>[];
   programs: Entry<Base & { university: Ref }>[];
   articles: Entry<Base & { lang: string; slug: string; translationKey: string; countries: Ref[]; universities: Ref[] }>[];
+  sections?: Entry<Base & { consentDocumented?: boolean }>[];
 }
+
 
 /** Ülke sayfaları /{dil}/{ülke-slug}/ adresinde; bu adlar başka sayfalara ayrıldığı için ülke slug'ı olamaz. */
 export const RESERVED_SLUGS = ["universities", "articles"];
@@ -71,6 +75,14 @@ export function checkIntegrity(d: IntegrityInput): string[] {
     if (folder !== a.data.lang) errors.push(`Makale ${a.id}: lang "${a.data.lang}" ama dosya "${folder}/" klasöründe`);
     for (const r of a.data.countries) follow(`Makale ${a.id}`, a.data.status, "countries", countries, r);
     for (const r of a.data.universities) follow(`Makale ${a.id}`, a.data.status, "universities", universities, r);
+  }
+  for (const s of d.sections ?? []) {
+    if (!(SECTION_IDS as readonly string[]).includes(s.id)) {
+      errors.push(`Bölüm ${s.id}: bilinmeyen bölüm adı; izin verilenler: ${SECTION_IDS.join(", ")}`);
+    }
+    if (s.id === "stories" && s.data.status === "published" && s.data.consentDocumented !== true) {
+      errors.push("Bölüm stories: öğrenci hikâyeleri yayın izni belgelenmeden (consentDocumented: true) yayınlanamaz");
+    }
   }
   return errors;
 }

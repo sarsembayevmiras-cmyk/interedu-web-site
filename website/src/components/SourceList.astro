@@ -37,6 +37,14 @@ const Heading = `h${level}` as "h2" | "h3" | "h4";
   .sources {
     font-size: var(--ie-text-sm);
   }
+  /* Bağlantılar arasında yeterli dokunma alanı (WCAG 2.5.8, en az 24 px). */
+  .sources li {
+    padding-block: var(--ie-space-1);
+  }
+  .sources li a {
+    display: inline-block;
+    min-height: 1.5rem;
+  }
   .sources__verified {
     color: var(--ie-muted);
   }

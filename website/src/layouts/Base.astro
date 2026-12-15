@@ -18,8 +18,10 @@ interface Props {
   /** Ana sayfa hariç verilir; ilk öğe (Ana sayfa) otomatik eklenir. */
   breadcrumbs?: Crumb[];
   draft?: boolean;
+  /** true: sayfa kendi tam genişlik bantlarını (Container) açar (ana sayfa). */
+  bare?: boolean;
 }
-const { lang, title, description, alternates, breadcrumbs, draft = false } = Astro.props;
+const { lang, title, description, alternates, breadcrumbs, draft = false, bare = false } = Astro.props;
 const path = Astro.url.pathname;
 const fullTitle = title.includes("Inter Edu") ? title : `${title} | Inter Edu`;
 ---
@@ -35,11 +37,17 @@ const fullTitle = title.includes("Inter Edu") ? title : `${title} | Inter Edu`;
   <body>
     <Header lang={lang} path={path} alternates={alternates} />
     <main id="main" tabindex="-1">
-      <Container>
-        {breadcrumbs && <Breadcrumbs lang={lang} items={[{ label: t(lang).home, href: paths.home(lang) }, ...breadcrumbs]} />}
-        {draft && <DraftNotice lang={lang} />}
-        <slot />
-      </Container>
+      {
+        bare ? (
+          <slot />
+        ) : (
+          <Container>
+            {breadcrumbs && <Breadcrumbs lang={lang} items={[{ label: t(lang).home, href: paths.home(lang) }, ...breadcrumbs]} />}
+            {draft && <DraftNotice lang={lang} />}
+            <slot />
+          </Container>
+        )
+      }
     </main>
     <Footer lang={lang} />
   </body>

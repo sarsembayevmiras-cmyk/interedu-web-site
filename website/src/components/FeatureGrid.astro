@@ -1,0 +1,44 @@
+---
+// Kısa başlık + metin kutuları (ör. "Neden Inter Edu"). Bağlantı değildir; Card bağlantılı içerik içindir.
+interface Props {
+  items: { title: string; text: string }[];
+}
+const { items } = Astro.props;
+---
+
+<ul class="features">
+  {
+    items.map((f) => (
+      <li class="features__item">
+        <h3 class="features__title">{f.title}</h3>
+        <p>{f.text}</p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .features {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--ie-space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+  .features__item {
+    padding: var(--ie-space-6);
+    border-radius: var(--ie-radius-lg);
+    background: var(--ie-bg);
+    border-top: 4px solid var(--ie-warm);
+    box-shadow: 0 1px 2px rgb(11 45 107 / 0.08);
+  }
+  .features__title {
+    font-size: var(--ie-text-lg);
+    margin-bottom: var(--ie-space-2);
+  }
+  .features__item p {
+    margin: 0;
+    color: var(--ie-muted);
+  }
+</style>
