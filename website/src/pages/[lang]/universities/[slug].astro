@@ -2,7 +2,9 @@
 import Base from "../../../layouts/Base.astro";
 import Card from "../../../components/Card.astro";
 import SourceList from "../../../components/SourceList.astro";
-import { LANGS, formatDate, formatMoney, paths, sameSlugAlternates, t, type Lang } from "../../../i18n/index.ts";
+import Cta from "../../../components/Cta.astro";
+import { LANGS, formatMoney, paths, sameSlugAlternates, t, type Lang } from "../../../i18n/index.ts";
+import { feeSummary, scholarshipSummary } from "../../../lib/catalog.ts";
 import { articlesAbout, countryOf, getSiteData, programsOf, type University } from "../../../lib/content.ts";
 import { refId } from "../../../lib/integrity.ts";
 
@@ -19,6 +21,10 @@ const country = countryOf(d, u);
 const programs = programsOf(d, u);
 const articles = articlesAbout(d, lang, (a) => a.data.universities.some((r) => refId(r) === u.id));
 const list = (xs: string[]) => xs.join(", ");
+const money = (n: number, c: string) => (n === 0 ? ui.free : formatMoney(lang, n, c));
+const fees = feeSummary(programs.map((p) => p.data));
+const sch = scholarshipSummary(programs.map((p) => p.data));
+const { cta } = d.sections;
 ---
 
 <Base
@@ -54,9 +60,34 @@ const list = (xs: string[]) => xs.join(", ");
     <dd>{list(u.data.languages.map((l) => ui.languageNames[l]))}</dd>
     <dt>{ui.levels}</dt>
     <dd>{list(u.data.levels.map((l) => ui.levelNames[l]))}</dd>
+    <dt>{ui.programCount}</dt>
+    <dd>{programs.length}</dd>
+    <dt>{ui.annualFees}</dt>
+    <dd>
+      {
+        fees.length
+          ? list(fees.map((r) => (r.min === r.max ? money(r.min, r.currency) : `${money(r.min, r.currency)} – ${money(r.max, r.currency)}`)))
+          : ui.tuitionUnknown
+      }
+    </dd>
+    <dt>{ui.scholarship}</dt>
+    <dd>{ui.scholarshipSummary[sch]}</dd>
     <dt>{ui.website}</dt>
     <dd><a href={u.data.website} rel="noopener">{new URL(u.data.website).hostname}</a></dd>
   </dl>
+
+  <section aria-labelledby="uni-admission">
+    <h2 id="uni-admission">{ui.admissionRequirements}</h2>
+    {
+      u.data.admissionRequirements ? (
+        <p class="prose">{u.data.admissionRequirements[lang]}</p>
+      ) : (
+        <p class="prose">
+          {ui.admissionGeneral} <a href={`${paths.country(lang, country.data.slug)}#admission`}>{country.data.title[lang]}</a>
+        </p>
+      )
+    }
+  </section>
 
   <section aria-labelledby="uni-programs">
     <h2 id="uni-programs">{ui.programs}</h2>
@@ -65,7 +96,9 @@ const list = (xs: string[]) => xs.join(", ");
       {
         programs.map((p) => (
           <article class="program" id={`program-${p.id}`}>
-            <h3>{p.data.field[lang]}</h3>
+            <h3>
+              <a href={paths.program(lang, u.data.slug, p.data.slug)}>{p.data.field[lang]}</a>
+            </h3>
             {p.data.status === "draft" && <p class="program__draft">{ui.draftBadge}</p>}
             <dl class="facts">
               <dt>{ui.level}</dt>
@@ -76,40 +109,15 @@ const list = (xs: string[]) => xs.join(", ");
               <dd>{p.data.duration[lang]}</dd>
               <dt>{ui.tuition}</dt>
               <dd>
-                {p.data.tuition
-                  ? `${formatMoney(lang, p.data.tuition.amount, p.data.tuition.currency)} ${ui.periodNames[p.data.tuition.period]}`
-                  : ui.tuitionUnknown}
+                {!p.data.tuition
+                  ? ui.tuitionUnknown
+                  : p.data.tuition.amount === 0
+                    ? ui.free
+                    : `${money(p.data.tuition.amount, p.data.tuition.currency)} ${ui.periodNames[p.data.tuition.period]}`}
               </dd>
-              {p.data.academicYear && (
-                <>
-                  <dt>{ui.academicYear}</dt>
-                  <dd>{p.data.academicYear}</dd>
-                </>
-              )}
               <dt>{ui.scholarship}</dt>
-              <dd>{p.data.scholarship ? p.data.scholarship[lang] : ui.scholarshipUnknown}</dd>
-              {p.data.requirements && (
-                <>
-                  <dt>{ui.requirements}</dt>
-                  <dd>{p.data.requirements[lang]}</dd>
-                </>
-              )}
-              {p.data.dates.length > 0 && (
-                <>
-                  <dt>{ui.dates}</dt>
-                  <dd>
-                    <ul class="program__dates">
-                      {p.data.dates.map((x) => (
-                        <li>
-                          {x.label[lang]}: {formatDate(lang, x.date)}
-                        </li>
-                      ))}
-                    </ul>
-                  </dd>
-                </>
-              )}
+              <dd>{ui.scholarshipStatusNames[p.data.scholarship.status]}</dd>
             </dl>
-            <SourceList lang={lang} sources={[p.data.source]} verifiedAt={p.data.verifiedAt} level={4} />
           </article>
         ))
       }
@@ -134,6 +142,8 @@ const list = (xs: string[]) => xs.join(", ");
   }
 
   <SourceList lang={lang} sources={u.data.sources} verifiedAt={u.data.verifiedAt} />
+
+  {cta && <Cta lang={lang} title={cta.data.title[lang]} intro={cta.data.intro?.[lang]} draft={cta.data.status === "draft"} />}
 </Base>
 
 <style>
@@ -166,8 +176,7 @@ const list = (xs: string[]) => xs.join(", ");
     border-left: 4px solid var(--ie-warm);
     background: var(--ie-warm-bg);
   }
-  .program__dates {
-    margin: 0;
-    padding-left: var(--ie-space-4);
+  .prose {
+    max-width: var(--ie-prose);
   }
 </style>

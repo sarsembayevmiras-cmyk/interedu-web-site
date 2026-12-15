@@ -1,0 +1,39 @@
+{
+  "slug": "china",
+  "code": "CN",
+  "order": 2,
+  "title": {
+    "kk": "Қытай (FIXTURE)",
+    "ru": "Китай (FIXTURE)"
+  },
+  "description": {
+    "kk": "FIXTURE: сынақ деректері (Қытай (FIXTURE)).",
+    "ru": "FIXTURE: тестовые данные (Китай (FIXTURE))."
+  },
+  "educationSystem": {
+    "kk": "FIXTURE: сынақ мәтіні.",
+    "ru": "FIXTURE: тестовый текст."
+  },
+  "admissionRequirements": {
+    "kk": "FIXTURE: сынақ мәтіні.",
+    "ru": "FIXTURE: тестовый текст."
+  },
+  "seo": {
+    "title": {
+      "kk": "Қытай (FIXTURE)",
+      "ru": "Китай (FIXTURE)"
+    },
+    "description": {
+      "kk": "FIXTURE сынақ беті: Қытай (FIXTURE).",
+      "ru": "FIXTURE тестовая страница: Китай (FIXTURE)."
+    }
+  },
+  "sources": [
+    {
+      "title": "FIXTURE source — china",
+      "url": "https://example.com/fixture/china"
+    }
+  ],
+  "verifiedAt": "2026-12-15",
+  "status": "published"
+}

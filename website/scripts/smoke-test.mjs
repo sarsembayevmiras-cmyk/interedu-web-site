@@ -44,7 +44,17 @@ const walk = (d) => {
 if (existsSync(dist)) walk(dist);
 const text = all.filter((f) => /\.(html|js|css|txt|svg)$/.test(f)).map((f) => readFileSync(f, "utf8")).join("\n");
 check(!/PUBLIC_SITE_BRIDGE_KEY|api[_-]?key|secret/i.test(text), "çıktıda gizli bilgi adı yok");
-check(!all.some((f) => f.endsWith(".js")), "istemciye JavaScript gönderilmiyor");
+// GÖREV 004, karar 1: istemci JavaScript'i yalnız katalog sayfalarında (/{dil}/universities/) olabilir.
+const rel = (f) => f.slice(dist.length).split("\\").join("/");
+const isCatalog = (f) => /^(kk|ru)\/universities\/index\.html$/.test(rel(f));
+const scriptsIn = (h) => (h.match(/<script\b(?![^>]*type="application\/(ld\+)?json")[^>]*>/g) ?? []);
+const jsFiles = all.filter((f) => f.endsWith(".js")).map((f) => rel(f));
+const htmlFiles = all.filter((f) => f.endsWith(".html"));
+const outside = htmlFiles.filter((f) => !isCatalog(f)).filter((f) => {
+  const h = readFileSync(f, "utf8");
+  return scriptsIn(h).length > 0 || jsFiles.some((j) => h.includes(`/${j}`));
+});
+check(outside.length === 0, `istemci JavaScript'i yalnız katalog sayfasında${outside.length ? ` (dışarıda: ${outside.map(rel).join(", ")})` : ""}`);
 
 console.log(failures.length ? `\n${failures.length} kontrol başarısız.` : "\nTüm kontroller geçti.");
 process.exit(failures.length ? 1 : 0);

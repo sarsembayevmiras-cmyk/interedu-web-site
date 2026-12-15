@@ -1,0 +1,41 @@
+{
+  "slug": "fixture-beta",
+  "name": "FIXTURE Beta Private University",
+  "country": "turkey",
+  "city": {
+    "kk": "Анкара",
+    "ru": "Анкара"
+  },
+  "citySlug": "ankara",
+  "type": "private",
+  "languages": [
+    "tr",
+    "en"
+  ],
+  "levels": [
+    "bachelor"
+  ],
+  "website": "https://example.com/fixture/fixture-beta",
+  "description": {
+    "kk": "FIXTURE: FIXTURE Beta Private University — сынақ үшін ойдан шығарылған университет.",
+    "ru": "FIXTURE: FIXTURE Beta Private University — вымышленный университет для тестов."
+  },
+  "seo": {
+    "title": {
+      "kk": "FIXTURE Beta Private University (FIXTURE kk)",
+      "ru": "FIXTURE Beta Private University (FIXTURE ru)"
+    },
+    "description": {
+      "kk": "FIXTURE сынақ беті: FIXTURE Beta Private University, Анкара.",
+      "ru": "FIXTURE тестовая страница: FIXTURE Beta Private University, Анкара."
+    }
+  },
+  "sources": [
+    {
+      "title": "FIXTURE source — fixture-beta",
+      "url": "https://example.com/fixture/fixture-beta"
+    }
+  ],
+  "status": "published",
+  "verifiedAt": "2026-12-15"
+}

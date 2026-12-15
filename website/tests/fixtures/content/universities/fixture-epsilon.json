@@ -1,0 +1,44 @@
+{
+  "slug": "fixture-epsilon",
+  "name": "FIXTURE Epsilon Işık University",
+  "country": "turkey",
+  "city": {
+    "kk": "Измир",
+    "ru": "Измир"
+  },
+  "citySlug": "izmir",
+  "type": "private",
+  "languages": [
+    "tr"
+  ],
+  "levels": [
+    "bachelor"
+  ],
+  "website": "https://example.com/fixture/fixture-epsilon",
+  "description": {
+    "kk": "FIXTURE: FIXTURE Epsilon Işık University — сынақ үшін ойдан шығарылған университет.",
+    "ru": "FIXTURE: FIXTURE Epsilon Işık University — вымышленный университет для тестов."
+  },
+  "seo": {
+    "title": {
+      "kk": "FIXTURE Epsilon Işık University (FIXTURE kk)",
+      "ru": "FIXTURE Epsilon Işık University (FIXTURE ru)"
+    },
+    "description": {
+      "kk": "FIXTURE сынақ беті: FIXTURE Epsilon Işık University, Измир.",
+      "ru": "FIXTURE тестовая страница: FIXTURE Epsilon Işık University, Измир."
+    }
+  },
+  "sources": [
+    {
+      "title": "FIXTURE source — fixture-epsilon",
+      "url": "https://example.com/fixture/fixture-epsilon"
+    }
+  ],
+  "status": "published",
+  "verifiedAt": "2026-12-15",
+  "admissionRequirements": {
+    "kk": "FIXTURE: университеттің өз шарттары.",
+    "ru": "FIXTURE: собственные условия университета."
+  }
+}

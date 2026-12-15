@@ -1,0 +1,29 @@
+{
+  "university": "fixture-zeta",
+  "slug": "law",
+  "field": {
+    "kk": "Құқықтану (FIXTURE)",
+    "ru": "Юриспруденция (FIXTURE)"
+  },
+  "level": "bachelor",
+  "language": "tr",
+  "duration": {
+    "kk": "FIXTURE: 4 жыл",
+    "ru": "FIXTURE: 4 года"
+  },
+  "tuition": {
+    "amount": 9000,
+    "currency": "USD",
+    "period": "year"
+  },
+  "academicYear": "2026-2027",
+  "scholarship": {
+    "status": "available"
+  },
+  "source": {
+    "title": "FIXTURE source — fixture-zeta-law",
+    "url": "https://example.com/fixture/fixture-zeta-law"
+  },
+  "status": "published",
+  "verifiedAt": "2026-12-15"
+}

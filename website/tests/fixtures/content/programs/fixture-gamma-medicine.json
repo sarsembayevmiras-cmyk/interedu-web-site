@@ -1,0 +1,23 @@
+{
+  "university": "fixture-gamma",
+  "slug": "medicine",
+  "field": {
+    "kk": "Медицина (FIXTURE)",
+    "ru": "Медицина (FIXTURE)"
+  },
+  "level": "bachelor",
+  "language": "en",
+  "duration": {
+    "kk": "FIXTURE: 4 жыл",
+    "ru": "FIXTURE: 4 года"
+  },
+  "scholarship": {
+    "status": "unknown"
+  },
+  "source": {
+    "title": "FIXTURE source — fixture-gamma-medicine",
+    "url": "https://example.com/fixture/fixture-gamma-medicine"
+  },
+  "status": "published",
+  "verifiedAt": "2026-12-15"
+}

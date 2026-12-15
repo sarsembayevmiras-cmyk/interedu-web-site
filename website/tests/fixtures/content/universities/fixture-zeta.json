@@ -1,0 +1,42 @@
+{
+  "slug": "fixture-zeta",
+  "name": "FIXTURE Zeta Üniversitesi",
+  "country": "turkey",
+  "city": {
+    "kk": "Ыстамбұл",
+    "ru": "Стамбул"
+  },
+  "citySlug": "istanbul",
+  "type": "private",
+  "languages": [
+    "tr",
+    "en"
+  ],
+  "levels": [
+    "bachelor",
+    "master"
+  ],
+  "website": "https://example.com/fixture/fixture-zeta",
+  "description": {
+    "kk": "FIXTURE: FIXTURE Zeta Üniversitesi — сынақ үшін ойдан шығарылған университет.",
+    "ru": "FIXTURE: FIXTURE Zeta Üniversitesi — вымышленный университет для тестов."
+  },
+  "seo": {
+    "title": {
+      "kk": "FIXTURE Zeta Üniversitesi (FIXTURE kk)",
+      "ru": "FIXTURE Zeta Üniversitesi (FIXTURE ru)"
+    },
+    "description": {
+      "kk": "FIXTURE сынақ беті: FIXTURE Zeta Üniversitesi, Ыстамбұл.",
+      "ru": "FIXTURE тестовая страница: FIXTURE Zeta Üniversitesi, Стамбул."
+    }
+  },
+  "sources": [
+    {
+      "title": "FIXTURE source — fixture-zeta",
+      "url": "https://example.com/fixture/fixture-zeta"
+    }
+  ],
+  "status": "published",
+  "verifiedAt": "2026-12-15"
+}

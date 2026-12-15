@@ -1,0 +1,29 @@
+{
+  "university": "fixture-delta",
+  "slug": "architecture",
+  "field": {
+    "kk": "Сәулет (FIXTURE)",
+    "ru": "Архитектура (FIXTURE)"
+  },
+  "level": "bachelor",
+  "language": "en",
+  "duration": {
+    "kk": "FIXTURE: 4 жыл",
+    "ru": "FIXTURE: 4 года"
+  },
+  "tuition": {
+    "amount": 40000,
+    "currency": "CNY",
+    "period": "total"
+  },
+  "academicYear": "2026-2027",
+  "scholarship": {
+    "status": "unavailable"
+  },
+  "source": {
+    "title": "FIXTURE source — fixture-delta-architecture",
+    "url": "https://example.com/fixture/fixture-delta-architecture"
+  },
+  "status": "published",
+  "verifiedAt": "2026-12-15"
+}

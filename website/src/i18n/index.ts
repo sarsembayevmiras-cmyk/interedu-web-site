@@ -14,6 +14,8 @@ export const paths = {
   country: (l: Lang, slug: string) => `/${l}/${slug}/`,
   universities: (l: Lang) => `/${l}/universities/`,
   university: (l: Lang, slug: string) => `/${l}/universities/${slug}/`,
+  /** Program adresi (GÖREV 004, karar 5): iki dilde aynı slug'lar. */
+  program: (l: Lang, university: string, program: string) => `/${l}/universities/${university}/${program}/`,
   articles: (l: Lang) => `/${l}/articles/`,
   article: (l: Lang, slug: string) => `/${l}/articles/${slug}/`,
 };
@@ -45,3 +47,7 @@ export const formatDate = (lang: Lang, d: Date) =>
   new Intl.DateTimeFormat(locales[lang], { dateStyle: "long", timeZone: "UTC" }).format(d);
 export const formatMoney = (lang: Lang, amount: number, currency: string) =>
   new Intl.NumberFormat(locales[lang], { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
+
+/** "{n}" gibi yer tutucuları doldurur (arayüz metinleri için). */
+export const fill = (template: string, values: Record<string, string | number>) =>
+  template.replace(/\{(\w+)\}/g, (m, k: string) => (k in values ? String(values[k]) : m));

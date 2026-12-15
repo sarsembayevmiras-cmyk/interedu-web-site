@@ -24,6 +24,13 @@ export const LANGUAGE_CODES = ["tr", "en", "zh", "ru", "kk"] as const;
 export const LEVELS = ["foundation", "language", "bachelor", "master", "phd"] as const;
 export const CURRENCIES = ["TRY", "USD", "CNY", "KZT", "EUR"] as const;
 export const ARTICLE_CATEGORIES = ["admission", "scholarships", "costs", "documents", "guide"] as const;
+export const UNIVERSITY_TYPES = ["state", "private"] as const;
+/**
+ * Burs/grant durumu (GÖREV 004, karar 6): üç ayrı durum. "unknown" hiçbir zaman "unavailable" sayılmaz.
+ * Varsayılan yok: yazar durumu açıkça bildirir.
+ */
+export const SCHOLARSHIP_STATUSES = ["available", "unavailable", "unknown"] as const;
+export type ScholarshipStatus = (typeof SCHOLARSHIP_STATUSES)[number];
 
 /**
  * Yayın kuralı: "published" yalnız doğrulanmış içerik içindir.
@@ -142,11 +149,15 @@ export function makeSchemas(ref: (collection: "countries" | "universities") => z
       name: text,
       country: ref("countries"),
       city: localized,
-      type: z.enum(["state", "private"]),
+      /** Şehrin dilden bağımsız kimliği (katalog filtresi ve adres parametresi için; ör. "istanbul"). */
+      citySlug: slug,
+      type: z.enum(UNIVERSITY_TYPES),
       languages: z.array(z.enum(LANGUAGE_CODES)).min(1),
       levels: z.array(z.enum(LEVELS)).min(1),
       website: z.url({ protocol: /^https?$/ }),
       description: localized,
+      /** Üniversiteye özgü başvuru koşulları (resmî kaynaktan). Yoksa sayfa ülkenin genel koşullarına yönlendirir. */
+      admissionRequirements: localized.optional(),
       /** Ana sayfada "öne çıkan üniversiteler" bölümünde gösterilir (yalnız yayındaysa). */
       featured: z.boolean().default(false),
       image: z
@@ -167,20 +178,30 @@ export function makeSchemas(ref: (collection: "countries" | "universities") => z
   const program = z
     .strictObject({
       university: ref("universities"),
+      /**
+       * Program adresi: /{dil}/universities/{üniversite-slug}/{program-slug}/ (GÖREV 004, karar 5).
+       * İki dilde aynı; aynı üniversite içinde benzersiz (src/lib/integrity.ts denetler).
+       */
+      slug,
       field: localized,
       level: z.enum(LEVELS),
       language: z.enum(LANGUAGE_CODES),
       duration: localized,
-      /** Bilinmiyorsa yazılmaz; sayfada "kesinleşecek" gösterilir. Uydurma ücret yazılmaz. */
+      /**
+       * Bilinmiyorsa yazılmaz; sayfada "kesinleşecek" gösterilir. Uydurma ücret yazılmaz.
+       * 0 yalnız resmî kaynakla doğrulanmış ücretsiz eğitim içindir (karar 3); bilinmeyen ücret 0 yazılmaz.
+       * Katalogdaki ücret filtresine yalnız period "year" olan ücretler girer; dönemlik/toplam ücret çevrilmez.
+       */
       tuition: z
         .strictObject({
-          amount: z.number().positive(),
+          amount: z.number().nonnegative(),
           currency: z.enum(CURRENCIES),
           period: z.enum(["year", "semester", "total"]),
         })
         .optional(),
       academicYear: z.string().regex(/^(\d{4})[-–](\d{4})$/, "Biçim: 2026-2027").optional(),
-      scholarship: localized.optional(),
+      /** Burs/grant: durum zorunlu (karar 6); açıklama isteğe bağlı. */
+      scholarship: z.strictObject({ status: z.enum(SCHOLARSHIP_STATUSES), note: localized.optional() }),
       requirements: localized.optional(),
       dates: z.array(z.strictObject({ label: localized, date: isoDate })).default([]),
       source,

@@ -12,11 +12,13 @@
     "preview": "astro preview",
     "build:drafts": "node scripts/build-drafts.mjs",
     "preview:drafts": "astro preview --outDir dist-drafts",
+    "build:fixtures": "node scripts/build-fixtures.mjs",
+    "preview:fixtures": "astro preview --outDir dist-fixtures",
     "check": "astro check",
     "test:unit": "node --test \"tests/*.test.ts\"",
     "smoke": "node scripts/smoke-test.mjs",
     "site-test": "node scripts/site-test.mjs dist",
-    "test": "astro check && node --test \"tests/*.test.ts\" && astro build && node scripts/smoke-test.mjs && node scripts/site-test.mjs dist && node scripts/build-drafts.mjs && node scripts/site-test.mjs dist-drafts"
+    "test": "astro check && node --test \"tests/*.test.ts\" && astro build && node scripts/smoke-test.mjs && node scripts/site-test.mjs dist && node scripts/build-drafts.mjs && node scripts/site-test.mjs dist-drafts && node scripts/build-fixtures.mjs && node scripts/site-test.mjs dist-fixtures"
   },
   "dependencies": {
     "astro": "7.4.14"

@@ -1,0 +1,41 @@
+{
+  "slug": "fixture-delta",
+  "name": "FIXTURE Delta University",
+  "country": "china",
+  "city": {
+    "kk": "Шанхай",
+    "ru": "Шанхай"
+  },
+  "citySlug": "shanghai",
+  "type": "private",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "levels": [
+    "bachelor"
+  ],
+  "website": "https://example.com/fixture/fixture-delta",
+  "description": {
+    "kk": "FIXTURE: FIXTURE Delta University — сынақ үшін ойдан шығарылған университет.",
+    "ru": "FIXTURE: FIXTURE Delta University — вымышленный университет для тестов."
+  },
+  "seo": {
+    "title": {
+      "kk": "FIXTURE Delta University (FIXTURE kk)",
+      "ru": "FIXTURE Delta University (FIXTURE ru)"
+    },
+    "description": {
+      "kk": "FIXTURE сынақ беті: FIXTURE Delta University, Шанхай.",
+      "ru": "FIXTURE тестовая страница: FIXTURE Delta University, Шанхай."
+    }
+  },
+  "sources": [
+    {
+      "title": "FIXTURE source — fixture-delta",
+      "url": "https://example.com/fixture/fixture-delta"
+    }
+  ],
+  "status": "published",
+  "verifiedAt": "2026-12-15"
+}

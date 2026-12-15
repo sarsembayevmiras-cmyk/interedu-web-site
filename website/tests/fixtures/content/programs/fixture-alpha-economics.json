@@ -1,0 +1,29 @@
+{
+  "university": "fixture-alpha",
+  "slug": "economics",
+  "field": {
+    "kk": "Экономика (FIXTURE)",
+    "ru": "Экономика (FIXTURE)"
+  },
+  "level": "master",
+  "language": "tr",
+  "duration": {
+    "kk": "FIXTURE: 4 жыл",
+    "ru": "FIXTURE: 4 года"
+  },
+  "tuition": {
+    "amount": 50000,
+    "currency": "TRY",
+    "period": "year"
+  },
+  "academicYear": "2026-2027",
+  "scholarship": {
+    "status": "unavailable"
+  },
+  "source": {
+    "title": "FIXTURE source — fixture-alpha-economics",
+    "url": "https://example.com/fixture/fixture-alpha-economics"
+  },
+  "status": "published",
+  "verifiedAt": "2026-12-15"
+}

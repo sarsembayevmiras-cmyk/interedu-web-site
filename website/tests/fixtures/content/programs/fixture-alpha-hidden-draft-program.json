@@ -1,0 +1,22 @@
+{
+  "university": "fixture-alpha",
+  "slug": "hidden-draft-program",
+  "field": {
+    "kk": "Жасырын жоба бағдарлама (FIXTURE)",
+    "ru": "Скрытая черновая программа (FIXTURE)"
+  },
+  "level": "phd",
+  "language": "tr",
+  "duration": {
+    "kk": "FIXTURE: 4 жыл",
+    "ru": "FIXTURE: 4 года"
+  },
+  "scholarship": {
+    "status": "unknown"
+  },
+  "source": {
+    "title": "FIXTURE source — fixture-alpha-hidden-draft-program",
+    "url": "https://example.com/fixture/fixture-alpha-hidden-draft-program"
+  },
+  "status": "draft"
+}

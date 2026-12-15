@@ -1,0 +1,42 @@
+{
+  "slug": "fixture-gamma",
+  "name": "FIXTURE Gamma University",
+  "country": "china",
+  "city": {
+    "kk": "Бейжің",
+    "ru": "Пекин"
+  },
+  "citySlug": "beijing",
+  "type": "state",
+  "languages": [
+    "zh",
+    "en"
+  ],
+  "levels": [
+    "language",
+    "bachelor"
+  ],
+  "website": "https://example.com/fixture/fixture-gamma",
+  "description": {
+    "kk": "FIXTURE: FIXTURE Gamma University — сынақ үшін ойдан шығарылған университет.",
+    "ru": "FIXTURE: FIXTURE Gamma University — вымышленный университет для тестов."
+  },
+  "seo": {
+    "title": {
+      "kk": "FIXTURE Gamma University (FIXTURE kk)",
+      "ru": "FIXTURE Gamma University (FIXTURE ru)"
+    },
+    "description": {
+      "kk": "FIXTURE сынақ беті: FIXTURE Gamma University, Бейжің.",
+      "ru": "FIXTURE тестовая страница: FIXTURE Gamma University, Пекин."
+    }
+  },
+  "sources": [
+    {
+      "title": "FIXTURE source — fixture-gamma",
+      "url": "https://example.com/fixture/fixture-gamma"
+    }
+  ],
+  "status": "published",
+  "verifiedAt": "2026-12-15"
+}
