@@ -1,0 +1,23 @@
+{
+  "university": "fixture-delta",
+  "slug": "law",
+  "field": {
+    "kk": "Құқықтану, қытай тілінде (FIXTURE)",
+    "ru": "Юриспруденция на китайском (FIXTURE)"
+  },
+  "level": "bachelor",
+  "language": "zh",
+  "duration": {
+    "kk": "FIXTURE: 4 жыл",
+    "ru": "FIXTURE: 4 года"
+  },
+  "scholarship": {
+    "status": "unknown"
+  },
+  "source": {
+    "title": "FIXTURE source — fixture-delta-law",
+    "url": "https://example.com/fixture/fixture-delta-law"
+  },
+  "status": "published",
+  "verifiedAt": "2026-12-15"
+}

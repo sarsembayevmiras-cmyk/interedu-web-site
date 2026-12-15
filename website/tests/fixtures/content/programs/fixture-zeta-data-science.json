@@ -1,0 +1,29 @@
+{
+  "university": "fixture-zeta",
+  "slug": "data-science",
+  "field": {
+    "kk": "Деректер ғылымы (FIXTURE)",
+    "ru": "Наука о данных (FIXTURE)"
+  },
+  "level": "master",
+  "language": "en",
+  "duration": {
+    "kk": "FIXTURE: 4 жыл",
+    "ru": "FIXTURE: 4 года"
+  },
+  "tuition": {
+    "amount": 12000,
+    "currency": "USD",
+    "period": "year"
+  },
+  "academicYear": "2026-2027",
+  "scholarship": {
+    "status": "unavailable"
+  },
+  "source": {
+    "title": "FIXTURE source — fixture-zeta-data-science",
+    "url": "https://example.com/fixture/fixture-zeta-data-science"
+  },
+  "status": "published",
+  "verifiedAt": "2026-12-15"
+}

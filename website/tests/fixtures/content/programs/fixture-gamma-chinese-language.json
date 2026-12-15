@@ -1,0 +1,29 @@
+{
+  "university": "fixture-gamma",
+  "slug": "chinese-language",
+  "field": {
+    "kk": "Қытай тілі курсы (FIXTURE)",
+    "ru": "Курс китайского языка (FIXTURE)"
+  },
+  "level": "language",
+  "language": "zh",
+  "duration": {
+    "kk": "FIXTURE: 4 жыл",
+    "ru": "FIXTURE: 4 года"
+  },
+  "tuition": {
+    "amount": 20000,
+    "currency": "CNY",
+    "period": "year"
+  },
+  "academicYear": "2026-2027",
+  "scholarship": {
+    "status": "available"
+  },
+  "source": {
+    "title": "FIXTURE source — fixture-gamma-chinese-language",
+    "url": "https://example.com/fixture/fixture-gamma-chinese-language"
+  },
+  "status": "published",
+  "verifiedAt": "2026-12-15"
+}

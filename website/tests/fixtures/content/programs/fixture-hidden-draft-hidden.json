@@ -1,0 +1,22 @@
+{
+  "university": "fixture-hidden-draft",
+  "slug": "hidden",
+  "field": {
+    "kk": "Жасырын бағдарлама (FIXTURE)",
+    "ru": "Скрытая программа (FIXTURE)"
+  },
+  "level": "bachelor",
+  "language": "tr",
+  "duration": {
+    "kk": "FIXTURE: 4 жыл",
+    "ru": "FIXTURE: 4 года"
+  },
+  "scholarship": {
+    "status": "unknown"
+  },
+  "source": {
+    "title": "FIXTURE source — fixture-hidden-draft-hidden",
+    "url": "https://example.com/fixture/fixture-hidden-draft-hidden"
+  },
+  "status": "draft"
+}

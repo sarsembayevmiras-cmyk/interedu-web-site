@@ -79,11 +79,41 @@ test("üniversite: görsel verilirse alt metin ve lisans zorunlu", () => {
   fails(s.university, { ...validUniversity(), image: noLicense }, "image.license");
 });
 
-test("program: ücret ve burs zorunlu değil (bilinmiyorsa yazılmaz)", () => {
+test("program: ücret zorunlu değil (bilinmiyorsa yazılmaz)", () => {
   ok(s.program, validProgram());
 });
 
-test("program: ücret yazıldıysa akademik yıl zorunlu; ücret pozitif; para birimi listede", () => {
+test("GÖREV 004: program slug zorunlu ve slug biçiminde", () => {
+  const { slug: _, ...noSlug } = validProgram();
+  fails(s.program, noSlug, "slug");
+  fails(s.program, { ...validProgram(), slug: "Uluslararası İlişkiler" }, "slug");
+});
+
+test("GÖREV 004: burs durumu üç değerden biri, zorunlu ve varsayılansız; açıklama isteğe bağlı", () => {
+  const { scholarship: _, ...none } = validProgram();
+  fails(s.program, none, "scholarship");
+  fails(s.program, { ...validProgram(), scholarship: {} }, "scholarship.status");
+  fails(s.program, { ...validProgram(), scholarship: { status: "yes" } }, "scholarship.status");
+  // Eski biçim (yalnız metin) artık kabul edilmez: durum açıkça yazılmalı.
+  fails(s.program, { ...validProgram(), scholarship: { kk: "бар", ru: "есть" } }, "scholarship.status");
+  for (const status of ["available", "unavailable", "unknown"]) ok(s.program, { ...validProgram(), scholarship: { status } });
+  ok(s.program, { ...validProgram(), scholarship: { status: "available", note: { kk: "Түркия гранты", ru: "Türkiye Bursları" } } });
+});
+
+test("GÖREV 004: doğrulanmış ücretsiz eğitim 0 olarak yazılabilir; negatif ücret reddedilir", () => {
+  ok(s.program, { ...validProgram(), tuition: { amount: 0, currency: "USD", period: "year" }, academicYear: "2026-2027" });
+  fails(s.program, { ...validProgram(), tuition: { amount: 0, currency: "USD", period: "year" } }, "academicYear");
+});
+
+test("GÖREV 004: üniversite şehir kimliği zorunlu ve slug biçiminde; başvuru koşulları isteğe bağlı (iki dil)", () => {
+  const { citySlug: _, ...noCity } = validUniversity();
+  fails(s.university, noCity, "citySlug");
+  fails(s.university, { ...validUniversity(), citySlug: "İstanbul" }, "citySlug");
+  ok(s.university, { ...validUniversity(), admissionRequirements: { kk: "a", ru: "a" } });
+  fails(s.university, { ...validUniversity(), admissionRequirements: { kk: "a" } }, "admissionRequirements.ru");
+});
+
+test("program: ücret yazıldıysa akademik yıl zorunlu; ücret negatif olamaz; para birimi listede", () => {
   const tuition = { amount: 1000, currency: "USD", period: "year" };
   fails(s.program, { ...validProgram(), tuition }, "academicYear");
   ok(s.program, { ...validProgram(), tuition, academicYear: "2026-2027" });

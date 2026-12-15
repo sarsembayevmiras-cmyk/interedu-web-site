@@ -9,7 +9,7 @@ const base = (): IntegrityInput => ({
     { id: "china", data: { slug: "china", code: "CN", status: "published" } },
   ],
   universities: [{ id: "sakarya", data: { slug: "sakarya", country: "turkey", status: "published" } }],
-  programs: [{ id: "sakarya-ir", data: { university: "sakarya", status: "published" } }],
+  programs: [{ id: "sakarya-ir", data: { university: "sakarya", slug: "international-relations", status: "published" } }],
   articles: [
     {
       id: "kk/a",
@@ -110,4 +110,26 @@ test("öğrenci hikâyeleri yayın izni belgelenmeden yayınlanamaz; taslak olab
   has(checkIntegrity(d), "yayın izni");
   d.sections = [{ id: "stories", data: { status: "published", consentDocumented: true } }];
   assert.deepEqual(checkIntegrity(d), []);
+});
+
+test("GÖREV 004: program slug'ı aynı üniversite içinde yinelenemez; farklı üniversitede aynı slug olabilir", () => {
+  const d = base();
+  d.universities.push({ id: "bilkent", data: { slug: "bilkent", country: "turkey", status: "published" } });
+  d.programs.push({ id: "bilkent-ir", data: { university: "bilkent", slug: "international-relations", status: "published" } });
+  assert.deepEqual(checkIntegrity(d), []);
+  d.programs.push({ id: "sakarya-ir-2", data: { university: { id: "sakarya" }, slug: "international-relations", status: "draft" } });
+  has(checkIntegrity(d), 'Program slug (üniversite içinde): "sakarya/international-relations"');
+});
+
+test("GÖREV 004: aynı şehir kimliği farklı ülke veya farklı şehir adıyla kullanılamaz", () => {
+  const d = base();
+  const city = { kk: "Ыстамбұл", ru: "Стамбул" };
+  d.universities[0].data = { ...d.universities[0].data, citySlug: "istanbul", city };
+  d.universities.push({ id: "isik", data: { slug: "isik", country: "turkey", citySlug: "istanbul", city: { ...city }, status: "published" } });
+  assert.deepEqual(checkIntegrity(d), []);
+  d.universities.push({ id: "x", data: { slug: "x", country: "china", citySlug: "istanbul", city, status: "draft" } });
+  has(checkIntegrity(d), 'Şehir kimliği "istanbul"');
+  d.universities.pop();
+  d.universities.push({ id: "y", data: { slug: "y", country: "turkey", citySlug: "istanbul", city: { kk: "Стамбул", ru: "Стамбул" }, status: "draft" } });
+  has(checkIntegrity(d), 'Şehir kimliği "istanbul"');
 });

@@ -1,0 +1,29 @@
+{
+  "university": "fixture-beta",
+  "slug": "business",
+  "field": {
+    "kk": "Бизнес әкімшілігі (FIXTURE)",
+    "ru": "Управление бизнесом (FIXTURE)"
+  },
+  "level": "bachelor",
+  "language": "tr",
+  "duration": {
+    "kk": "FIXTURE: 4 жыл",
+    "ru": "FIXTURE: 4 года"
+  },
+  "tuition": {
+    "amount": 2000,
+    "currency": "USD",
+    "period": "semester"
+  },
+  "academicYear": "2026-2027",
+  "scholarship": {
+    "status": "unknown"
+  },
+  "source": {
+    "title": "FIXTURE source — fixture-beta-business",
+    "url": "https://example.com/fixture/fixture-beta-business"
+  },
+  "status": "published",
+  "verifiedAt": "2026-12-15"
+}

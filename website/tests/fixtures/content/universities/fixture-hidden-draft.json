@@ -1,0 +1,39 @@
+{
+  "slug": "fixture-hidden-draft",
+  "name": "FIXTURE Hidden Draft University",
+  "country": "turkey",
+  "city": {
+    "kk": "Ыстамбұл",
+    "ru": "Стамбул"
+  },
+  "citySlug": "istanbul",
+  "type": "state",
+  "languages": [
+    "tr"
+  ],
+  "levels": [
+    "bachelor"
+  ],
+  "website": "https://example.com/fixture/fixture-hidden-draft",
+  "description": {
+    "kk": "FIXTURE: FIXTURE Hidden Draft University — сынақ үшін ойдан шығарылған университет.",
+    "ru": "FIXTURE: FIXTURE Hidden Draft University — вымышленный университет для тестов."
+  },
+  "seo": {
+    "title": {
+      "kk": "FIXTURE Hidden Draft University (FIXTURE kk)",
+      "ru": "FIXTURE Hidden Draft University (FIXTURE ru)"
+    },
+    "description": {
+      "kk": "FIXTURE сынақ беті: FIXTURE Hidden Draft University, Ыстамбұл.",
+      "ru": "FIXTURE тестовая страница: FIXTURE Hidden Draft University, Стамбул."
+    }
+  },
+  "sources": [
+    {
+      "title": "FIXTURE source — fixture-hidden-draft",
+      "url": "https://example.com/fixture/fixture-hidden-draft"
+    }
+  ],
+  "status": "draft"
+}

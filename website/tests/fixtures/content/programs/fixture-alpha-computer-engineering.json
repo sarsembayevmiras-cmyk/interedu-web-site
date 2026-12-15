@@ -1,0 +1,33 @@
+{
+  "university": "fixture-alpha",
+  "slug": "computer-engineering",
+  "field": {
+    "kk": "Компьютерлік инженерия (FIXTURE)",
+    "ru": "Компьютерная инженерия (FIXTURE)"
+  },
+  "level": "bachelor",
+  "language": "en",
+  "duration": {
+    "kk": "FIXTURE: 4 жыл",
+    "ru": "FIXTURE: 4 года"
+  },
+  "tuition": {
+    "amount": 3000,
+    "currency": "USD",
+    "period": "year"
+  },
+  "academicYear": "2026-2027",
+  "scholarship": {
+    "status": "available",
+    "note": {
+      "kk": "FIXTURE grant",
+      "ru": "FIXTURE grant"
+    }
+  },
+  "source": {
+    "title": "FIXTURE source — fixture-alpha-computer-engineering",
+    "url": "https://example.com/fixture/fixture-alpha-computer-engineering"
+  },
+  "status": "published",
+  "verifiedAt": "2026-12-15"
+}

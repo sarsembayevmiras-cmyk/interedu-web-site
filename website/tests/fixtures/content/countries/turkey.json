@@ -1,0 +1,39 @@
+{
+  "slug": "turkey",
+  "code": "TR",
+  "order": 1,
+  "title": {
+    "kk": "Түркия (FIXTURE)",
+    "ru": "Турция (FIXTURE)"
+  },
+  "description": {
+    "kk": "FIXTURE: сынақ деректері (Түркия (FIXTURE)).",
+    "ru": "FIXTURE: тестовые данные (Турция (FIXTURE))."
+  },
+  "educationSystem": {
+    "kk": "FIXTURE: сынақ мәтіні.",
+    "ru": "FIXTURE: тестовый текст."
+  },
+  "admissionRequirements": {
+    "kk": "FIXTURE: сынақ мәтіні.",
+    "ru": "FIXTURE: тестовый текст."
+  },
+  "seo": {
+    "title": {
+      "kk": "Түркия (FIXTURE)",
+      "ru": "Турция (FIXTURE)"
+    },
+    "description": {
+      "kk": "FIXTURE сынақ беті: Түркия (FIXTURE).",
+      "ru": "FIXTURE тестовая страница: Турция (FIXTURE)."
+    }
+  },
+  "sources": [
+    {
+      "title": "FIXTURE source — turkey",
+      "url": "https://example.com/fixture/turkey"
+    }
+  ],
+  "verifiedAt": "2026-12-15",
+  "status": "published"
+}

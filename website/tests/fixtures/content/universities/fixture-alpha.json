@@ -1,0 +1,42 @@
+{
+  "slug": "fixture-alpha",
+  "name": "FIXTURE Alpha Üniversitesi",
+  "country": "turkey",
+  "city": {
+    "kk": "Ыстамбұл",
+    "ru": "Стамбул"
+  },
+  "citySlug": "istanbul",
+  "type": "state",
+  "languages": [
+    "en",
+    "tr"
+  ],
+  "levels": [
+    "bachelor",
+    "master"
+  ],
+  "website": "https://example.com/fixture/fixture-alpha",
+  "description": {
+    "kk": "FIXTURE: FIXTURE Alpha Üniversitesi — сынақ үшін ойдан шығарылған университет.",
+    "ru": "FIXTURE: FIXTURE Alpha Üniversitesi — вымышленный университет для тестов."
+  },
+  "seo": {
+    "title": {
+      "kk": "FIXTURE Alpha Üniversitesi (FIXTURE kk)",
+      "ru": "FIXTURE Alpha Üniversitesi (FIXTURE ru)"
+    },
+    "description": {
+      "kk": "FIXTURE сынақ беті: FIXTURE Alpha Üniversitesi, Ыстамбұл.",
+      "ru": "FIXTURE тестовая страница: FIXTURE Alpha Üniversitesi, Стамбул."
+    }
+  },
+  "sources": [
+    {
+      "title": "FIXTURE source — fixture-alpha",
+      "url": "https://example.com/fixture/fixture-alpha"
+    }
+  ],
+  "status": "published",
+  "verifiedAt": "2026-12-15"
+}

@@ -1,0 +1,7 @@
+{
+  "title": { "kk": "FIXTURE: кеңес алу", "ru": "FIXTURE: получить консультацию" },
+  "intro": { "kk": "FIXTURE: сынақ мәтіні.", "ru": "FIXTURE: тестовый текст." },
+  "claims": "none",
+  "approvedAt": "2026-12-15",
+  "status": "published"
+}

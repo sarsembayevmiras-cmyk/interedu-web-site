@@ -1,7 +1,7 @@
 # Inter Edu — Proje Durumu
 
 **Son güncelleme:** 15.12.2026
-**Güncelleyen:** Claude Code (GÖREV 003 kapanış kaydı)
+**Güncelleyen:** Claude Code (GÖREV 004 teslimi)
 
 ## 1. Onay ve kararlar
 
@@ -19,11 +19,29 @@
 - **10.12.2026 — GÖREV 002 kabulü:** ChatGPT yeniden teknik denetimi **ONAY**; proje sahibi kararı **KABUL EDİLDİ** (onaylanan son commit `a46684a6a5f353a529b7111322fe558af32a4164`). Proje sahibi PR #4'ün birleştirilmesi, Issue #3'ün kapatılması ve kapanış raporu için Claude'a yetki verdi. Kapanış kaydı (bu değişiklik) `main`'e doğrudan değil, yalnız `docs/DURUM.md` içeren ayrı belge PR'ıyla.
 - **10.12.2026 — GÖREV 003 başlangıcı:** ChatGPT PR #5'i (GÖREV 002 kapanış kaydı, onaylanan `d31b0aa`) teknik olarak **ONAYLADI**; proje sahibinin yetkisiyle Claude birleştirdi: merge commit `c93c0ed430b4d629cbb5e97acc5ff1c0b6173a1c` (içerik onaylanan commit ile aynı). Proje sahibi GÖREV 003 kapsamını **ONAYLADI** (Issue #6). Nihai pazarlama metinleri ChatGPT taslağı ve proje sahibi onayıyla yayınlanacak; o zamana kadar `draft`.
 - **15.12.2026 — GÖREV 003 1. denetim:** ChatGPT PR #7'yi (`cc33991`) inceledi: **DÜZELTME**. Zorunlu maddeler: (1) ana sayfa metinleri eğitim danışmanlığı hizmetlerine odaklanmalı, (2) Türkiye'de güncel TR-YÖS terminolojisi, (3) Çin'e CSCA ve HSK farkı, (4) vize, kabul belgeleri ve burs koşulları resmî kaynaklarla karşılaştırılmalı, (5) Kazakça/Rusça dil kalitesi, (6) olgusal iddia içeren bölümlerde kaynak ve doğrulama tarihini zorunlu kılan şema kontrolü, (7) metinler onaya kadar `draft`, (8) testler ve K01–K20 tablosu yenilenmeli. Düzeltme aynı PR'da yapıldı (bkz. §6).
-- **15.12.2026 — GÖREV 003 kabulü:** ChatGPT 2. teknik denetimi **ONAY**; proje sahibi kararı **KABUL EDİLDİ** (onaylanan son commit `9b4c148296049420e0c16f256306e9451e45bda8`). Proje sahibi PR #7'nin birleştirilmesi, Issue #6'nın kapatılması ve kapanış raporu için Claude'a yetki verdi. **Teknik kabul, içerik veya canlı yayın onayı değildir:** tüm içerik `draft` kalır; onaysız `approvedAt`/`verifiedAt` eklenmez. Kapanış kaydı (bu değişiklik) `main`'e doğrudan değil, yalnız `docs/DURUM.md` içeren ayrı belge PR'ıyla.
+- **15.12.2026 — GÖREV 003 kabulü:** ChatGPT 2. teknik denetimi **ONAY**; proje sahibi kararı **KABUL EDİLDİ** (onaylanan son commit `9b4c148296049420e0c16f256306e9451e45bda8`). Proje sahibi PR #7'nin birleştirilmesi, Issue #6'nın kapatılması ve kapanış raporu için Claude'a yetki verdi. **Teknik kabul, içerik veya canlı yayın onayı değildir:** tüm içerik `draft` kalır; onaysız `approvedAt`/`verifiedAt` eklenmez. Kapanış kaydı  `main`'e doğrudan değil, yalnız `docs/DURUM.md` içeren ayrı belge PR'ıyla.
+- **15.12.2026 — PR #8 (GÖREV 003 kapanış kaydı):** ChatGPT teknik denetimi **ONAY** (onaylanan `a8c6e9f414731fa6f8ecc98d3b1f1a17d9b526f7`); proje sahibinin yetkisiyle Claude birleştirdi: merge commit `a4fd58cb0bb56a13ffcc1530c4a58e6af6c2dadb` (içerik onaylanan commit ile aynı).
+- **15.12.2026 — GÖREV 004 başlangıcı:** Proje sahibi kapsamı onayladı; Issue [#9](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/issues/9) açıldı. Proje sahibi WhatsApp ile **KARAR: BAŞLA** ve şu 7 teknik kararı iletti:
+  1. **İstemci JavaScript'i:** ONAY — yalnız katalog sayfalarında, filtreleme ve arama için gerekli, küçük ve bağımlılıksız. JavaScript testi buna göre güncellenecek; diğer sayfalarda istemci JavaScript'i olmadığı denetlenmeye devam edecek. Normal derlemede taslak içerik HTML, JSON veya JavaScript üzerinden sızmayacak. Kullanıcı girdisi güvenli işlenecek. JavaScript kapalıyken temel liste ve detay bağlantıları çalışacak.
+  2. **Uzmanlık alanı sınıflandırması:** Claude listeyi önerir, ChatGPT değerlendirir, Miras nihai onayı verir. Sabit kategori kimlikleri ve merkezî KK/RU çevirileri. Onay beklerken sınıflandırmadan bağımsız işler sürer.
+  3. **Ücret filtresi:** yalnız yıllık kaydedilmiş, akademik yılı ve para birimi belirtilmiş ücretler. Dönemlik ve toplam ücret otomatik çevrilmez. Bilinmeyen ücret sıfır sayılmaz; doğrulanmış ücretsiz eğitim açıkça sıfır olarak modellenebilir. Ücret filtresi kapalıyken diğer programlar görünmeye devam eder.
+  4. **Sentetik test verileri:** yalnız ayrı test ortamında veya test derlemesinde; normal yayın derlemesine ve taslak önizlemeye girmez. İki derleme için de sentetik veri sızıntısı negatif testi.
+  5. **Program adresi:** ONAY — `/{dil}/universities/{üniversite-slug}/{program-slug}/`. KK ve RU'da slug aynı; program slug'ı üniversite içinde benzersiz; mevcut üniversite adresleri ve dil geçişleri korunur.
+  6. **Burs durumu:** üç durum ONAY — mevcut / mevcut değil / bilinmiyor. "Bilinmiyor" "mevcut değil" sayılmaz.
+  7. **CRM kataloğu:** yalnız veri eşleştirme planı. Veri aktarımı, CRM kaynak kodu değişikliği veya kişisel veri kopyalama yok.
+  Önceki bütün güvenlik, taslak içerik, CRM izolasyonu, SEO ve test kuralları geçerli. Tamamlanınca Issue #9'a bağlı tek PR; ChatGPT teknik onayı ve proje sahibi kabulü olmadan birleştirme, Issue kapatma veya GÖREV 005 yok.
 
 ## 2. Görev durumu
 
-**Aktif görev:** Yok. GÖREV 004 (üniversite kataloğu ve gelişmiş filtreleme) için ChatGPT'nin görev talimatı bekleniyor; Issue veya çalışma dalı açılmadı.
+**Aktif görev:**
+
+| | |
+| --- | --- |
+| Görev | GÖREV 004 — Üniversite Kataloğu ve Gelişmiş Filtreleme |
+| Issue | [#9](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/issues/9) (K01–K20) |
+| Çalışma dalı | `gorev/004-universite-katalogu` (`main` `a4fd58c` üzerinden) |
+| PR | [#10](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/pull/10) (Issue #9'a bağlı tek geliştirme PR'ı) |
+| Durum | **ChatGPT teknik denetimine sunuldu.** Uzmanlık alanı kategori listesi ve önlisans seviyesi onay bekliyor; onaydan sonra kategori filtresi aynı PR'a eklenecek |
 
 **Tamamlanan görevler:**
 
@@ -119,6 +137,21 @@ Karar verildi: **Astro** (bkz. §1). Değerlendirmenin özü:
 - **Yeni ana sayfa sırası:** giriş, eğitim yönleri, Hizmetlerimiz, nasıl çalışıyoruz, Neden Inter Edu, öne çıkan üniversiteler, öğrenci hikâyeleri (yalnız izinliyse), SSS (+ kaynaklar), son makaleler, CTA. İzinli bölüm adları: `hero`, `services`, `why`, `process`, `faq`, `stories`, `cta`.
 - Tüm metinler `draft`; yayın derlemesine girmiyor.
 
+### GÖREV 004 — Üniversite kataloğu ve gelişmiş filtreleme (15.12.2026)
+
+- **Katalog** (`/{dil}/universities/`): kartlarda ad, ülke ve şehir, devlet/özel, seviyeler, diller, program sayısı, yıllık ücret (para birimine göre ayrı aralıklar; bilinmiyorsa "Нақтыланады"), burs özeti, varsa lisanslı görsel, detay bağlantısı. Kart listesi ve bağlantılar **JavaScript'siz** çalışır; JS kapalıyken filtre paneli gizli, açıklama görünür.
+- **Arama ve filtreler:** üniversite adı, ülke, ülkeye bağlı şehir, tür, seviye, program adı (iki dilde), eğitim dili, burs (mevcut / mevcut değil / bilinmiyor), yıllık ücret aralığı + para birimi. Program düzeyindeki filtreler **aynı program kaydında** birlikte eşleşir; eşleşen programlar kartta listelenir. Sonuç sayısı (`role="status"`), temizleme, "sonuç yok" durumu, mobilde aç/kapa panel. Filtre durumu adreste (`?q=&country=&city=&type=&level=&language=&program=&scholarship=&currency=&min=&max=`); yenilemede ve geri/ileri gezinmede korunur; dil geçişi filtreyi taşır. Geçersiz parametreler atılır ve adres düzeltilir (geçmiş kaydı eklenmez).
+- **Uzmanlık alanı (kategori) filtresi henüz yok:** kategori listesi onay bekliyor (karar 2; Issue #9 yorumu). Onaya kadar program adına göre arama çalışır; onaydan sonra kategori kimlikleri ve merkezî KK/RU çevirileriyle aynı PR'a eklenecek.
+- **Ücret kuralı (karar 3):** filtreye yalnız `period: "year"` + akademik yıl + para birimi olan ücretler girer; dönemlik/toplam ücret çevrilmez, kur dönüşümü yok, bilinmeyen ücret 0 sayılmaz; doğrulanmış ücretsiz eğitim `amount: 0`. Ücret filtresi kapalıyken diğer programlar listelenir.
+- **İstemci JavaScript'i (karar 1):** yalnız katalog sayfasında, bağımlılıksız küçük betik (`src/scripts/catalog.ts`, derlenmiş ~5 KB); mantık saf modülde (`src/lib/catalog-filter.ts`) ve birim testli. Veri, sayfadaki güvenle gömülmüş JSON bloğundan (yalnız görünür kayıtlar) okunur. Kullanıcı girdisi yalnız karşılaştırmada, `input.value` ve `textContent`'te kullanılır; `innerHTML`/`eval` yok (site testi denetler). Diğer sayfalarda istemci JS'i yok (duman ve site testi denetler).
+- **Düzen kayması:** filtre paneli `@media (scripting: enabled)` ile ilk boyamadan yerinde; liste adresteki filtre uygulanana kadar görünmez (betik çalışmazsa 1,5 sn sonra kendiliğinden görünür). Lighthouse'ta masaüstü CLS 0,60 → 0.
+- **Üniversite sayfası:** tanıtım, ülke/şehir/tür, seviyeler, diller, program sayısı, yıllık ücret ve burs özeti, resmî site, **başvuru koşulları** (üniversiteye özgü yoksa ülkenin genel koşullarına bağlantı), program kartları (program sayfasına bağlantı), ilgili makaleler, kaynaklar ve doğrulama tarihi, CTA (formsuz).
+- **Program sayfası** (karar 5): `/{dil}/universities/{üniversite-slug}/{program-slug}/`; ad, üniversite, ülke, şehir, tür, seviye, dil, süre, ücret ve para birimi (yıllık değilse not), akademik yıl, burs durumu ve notu, kabul şartları, tarihler, kaynak, CTA. KK/RU adresleri aynı slug; benzersiz başlık ve açıklama; konum yolu üniversiteyi içerir.
+- **Veri modeli:** program `slug` (üniversite içinde benzersiz), `scholarship.status` (zorunlu, varsayılansız; `note` isteğe bağlı), ücret `amount ≥ 0`; üniversite `citySlug` (aynı kimlik = aynı ülke ve şehir adı; bütünlük denetimi), isteğe bağlı `admissionRequirements`. Mevcut iki taslak program `unknown` burs durumuyla güncellendi (uydurma yok). Kategori ve önlisans alanları **eklenmedi** (onay bekliyor).
+- **Sentetik test verisi (karar 4):** `website/tests/fixtures/content/` (6 yayında + 1 taslak uydurma üniversite, 10 + 2 program, `FIXTURE` etiketli, kaynaklar `example.com`). Yalnız `npm run build:fixtures` → `dist-fixtures/` (`INTEREDU_FIXTURES=1`, **ayrı Astro önbelleği**: içerik deposu normal derlemeyle paylaşılmaz). Site testi `dist/` ve `dist-drafts/` içinde sentetik veri olmadığını, `dist-fixtures/` içinde olduğunu (pozitif kontrol) denetler.
+- **CRM kataloğu (karar 7):** yalnız eşleştirme planı — `docs/gorev-004/crm-eslestirme-plani.md` (5 üniversite, 59 program; alan eşleştirmesi, aktarılmayacaklar, açık sorular). Veri aktarılmadı; CRM kaynak kodu değişmedi; `lib/initial-students.ts` açılmadı.
+- Tüm içerik `draft`; onaysız `approvedAt`/`verifiedAt` eklenmedi. Ekran görüntüleri: `docs/gorev-004/` (`taslak-*`: gerçek taslak veri, `sentetik-*`: sentetik derleme).
+
 ### CRM izolasyonu — yapılan kontroller
 
 - CRM'nin derleme çıktısı, `website/` varken ve yokken karşılaştırıldı. Dosya yapısı ve CSS birebir aynı. Değişen 48 dosya, `website/` yokken arka arkaya yapılan iki derlemede de aynı sayıda değişiyor; fark derlemenin rastgele `BUILD_ID` değerinden geliyor, `website/` klasöründen değil.
@@ -127,6 +160,7 @@ Karar verildi: **Astro** (bkz. §1). Değerlendirmenin özü:
   1. `app/globals.css` (2. ve 3. satır): `@source not "../website";` ve `@source not "../docs";`. Tailwind bu iki klasörü artık taramıyor. Bu satırlar yalnız derleme aracına talimattır; çıkan CSS'e girmez.
   2. `eslint.config.mjs`: `globalIgnores` listesine `"website/**"`. CRM'nin `pnpm lint` komutu artık yerelde oluşan `website/.astro/` tip dosyalarını taramıyor (önceden 6 hata).
 - **Etkinlik kanıtı (Tailwind):** `website/src/` ve `docs/` içine geçici olarak Tailwind sınıf adları içeren iki deneme dosyası konuldu ve CRM derlendi. Ayarlar varken CSS özeti `5fd40222…` (değişmedi); ayarlar geri alındığında `aca79b14…` (deneme sınıfları CSS'e girdi). Deneme dosyaları silindi, depoya girmedi.
+- **GÖREV 004'te (15.12.2026):** `main` ile fark yalnız `website/` ve `docs/`. CRM derlemesi başarılı, CSS özeti `5fd40222…` (değişmedi), kaynak lint 31 / 10 (değişmedi). Sentetik derleme ayrı önbellek kullanır; `.gitignore`'a `dist-fixtures/` eklendi.
 - **GÖREV 003 düzeltmesinde (15.12.2026):** `main` ile fark yine yalnız `website/` ve `docs/`. CRM derlemesi başarılı, CSS özeti `5fd40222…`, kaynak lint 31 / 10 (değişmedi).
 - **GÖREV 003'te:** CRM kaynak kodu, ayarları, veritabanı ve Node şartı değişmedi (`main` ile fark yalnız `website/` ve `docs/`). CRM derlemesi başarılı, CSS özeti `5fd40222…`, kaynak lint 31 / 10 (değişmedi).
 - **GÖREV 002'de:** CRM kaynak kodu ve ayarları değişmedi (`main` ile fark: `website/`, `docs/` ve kök `README.md` tablosundaki Node satırı). CRM, Node 22.23.5 ile derlendi; CSS özeti yine `5fd40222…`.
@@ -248,9 +282,25 @@ Ortam: Windows 11, Node 22.14.0, pnpm 11.25.0 (corepack), npm 10.9.2, Chrome (he
 | İçerik `draft` kanıtı | `website/src/content/` altındaki 17 içerik dosyasının 17'si `draft`, `published` 0; içerik dosyalarında `approvedAt`/`verifiedAt` yok. Yayın derlemesinde görünen içerik: ülke 0/2, üniversite 0/2, program 0/2, makale 0/5, ana sayfa bölümü 0/6 |
 | `npm audit` | Değişmedi: 4 orta (`css-what`) |
 
+**GÖREV 004 testleri** (15.12.2026, Node 22.23.5, Chrome (Playwright), Lighthouse 13.8.0). Ham çıktılar PR yorumunda.
+
+| Test | Sonuç |
+| --- | --- |
+| `rm -rf node_modules && npm ci && npm test` | Başarılı (çıkış 0); `astro check` 49 dosya 0/0/0 |
+| Birim testleri | **80/80** (55 + 25 yeni: filtre mantığı 19 — tek/çoklu filtre, aynı programda eşleşme, bilinmeyen ücret/burs, para birimleri, ücretsiz eğitim, boş sonuç, temizleme, adres parametreleri, geçersiz/zararlı parametreler, bağlı şehirler; şema 4; bütünlük 2). İki eski test adı yeni kurala göre güncellendi: burs artık zorunlu durum alanı (karar 6), ücret 0 olabilir (karar 3) |
+| Duman testi | 20/20 (JS denetimi: "yalnız katalog sayfasında") |
+| Site testi | `dist/` 8 sayfa **512**; `dist-drafts/` 25 sayfa **2523**; `dist-fixtures/` 46 sayfa **4517** denetim. Yeni: katalog verisi = görünür kayıtlar, kart/program bağlantıları, ücret/burs verisi, form kuralları, etiketler, program sayfaları, başlık benzersizliği (dil içinde), JS sınırı ve içeriği, sentetik veri sızıntısı |
+| Onaylı senaryo | Geçici `published`: 24 sayfa, **2406** denetim; JS yalnız iki katalog sayfasında; içerik geri yüklendi |
+| Tarayıcı testleri (Playwright, `dist-fixtures`) | **101/101**: filtreler, bağlı şehir, aynı programda eşleşme, ücret/para birimi, burs, sonuç yok, temizleme, adresle açma, yenileme, geri/ileri, yazarken tek geçmiş kaydı, geçersiz ve zararlı parametre (enjeksiyon yok), dil geçişi filtreyi taşır, JS kapalı, mobil panel klavyeyle, 4 genişlikte taşma ve 24 px hedef |
+| Testlerin hata yakaladığı (mutasyon) | 7/7 yakalandı: programlar arası eşleşme (3 test), bilinmeyen ücret = 0 (2), yanlış ülkenin şehri (1), taslak program kataloğa (8 FAIL), sentetik veri yayında (sızıntı denetimi), katalog dışı `<script>`, filtre formuna `method=post` |
+| Lighthouse | 6 sayfa × mobil/masaüstü: performans, erişilebilirlik, en iyi uygulamalar **100**, CLS 0; SEO 63 (yalnız bilinçli `noindex`) |
+| CRM | Derleme başarılı; CSS `5fd40222a12105b576c706d5db3c9a02`; lint 31 / 10 (değişmedi) |
+| Gizli bilgi / kişisel veri | 71 değişen dosya, 2507 eklenen satır: 0 bulgu; `lib/initial-students.ts` değişmedi ve değerleri geçmiyor |
+| `npm audit` | Değişmedi: 4 orta (`css-what`); `package-lock.json` değişmedi |
+
 ## 10. Bilinen eksikler ve riskler
 
-- **`css-what` bildirimleri (10.12.2026 yayımlandı):** GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff (orta). Zincir: `astro 7.4.14 → svgo 4.1.0 → css-select 6.0.0 → css-what 7.0.0`. Düzeltilmiş `css-what 8.1.0` var, ama `css-select`'in en yeni sürümü (7.0.0) bile `^8.0.0` istiyor ve `svgo 4.1.0` `css-select ^6` kullanıyor; yani düzeltme henüz Astro zincirine ulaşmadı. `svgo` yalnız derleme sırasında, projenin kendi SVG dosyalarını işlerken çalışır; ziyaretçiye giden koda girmez ve kullanıcı girdisi işlemez. Zorla sürüm değiştirmek (npm `overrides`) onaysız sürüm değişikliği olur ve zinciri bozabilir; yapılmadı. `npm audit fix --force` Astro'yu 5.15.9'a düşürür (kırıcı değişiklik); **çalıştırılmadı**. **Neden derleme ortamıyla sınırlı:** site tamamen statik (sunucu yok); `svgo` yalnız `astro build` sırasında projenin kendi SVG dosyalarını küçültürken çağrılır; ziyaretçi girdisi hiçbir zaman CSS seçici ayrıştırıcısına ulaşmaz; derleme çıktısında istemci JavaScript'i yok (site testi denetliyor). **Karar (ChatGPT denetimi, 10.12.2026):** kayıt altında tut, uyumlu üst sürümü bekle, **canlıya yayından önce yeniden değerlendir**; onaysız bağımlılık değişikliği yapma. **GÖREV 003 kontrolü (10.12.2026):** durum değişmedi — `svgo` en yeni sürümü 4.1.0 hâlâ `css-select ^6` / `css-what ^7` istiyor; `npm audit` 4 orta bulgu. Bağımlılık değiştirilmedi. **15.12.2026 kontrolü:** değişmedi (`svgo` 4.1.0, `css-select ^6`; `npm audit` 4 orta).
+- **`css-what` bildirimleri (10.12.2026 yayımlandı):** GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff (orta). Zincir: `astro 7.4.14 → svgo 4.1.0 → css-select 6.0.0 → css-what 7.0.0`. Düzeltilmiş `css-what 8.1.0` var, ama `css-select`'in en yeni sürümü (7.0.0) bile `^8.0.0` istiyor ve `svgo 4.1.0` `css-select ^6` kullanıyor; yani düzeltme henüz Astro zincirine ulaşmadı. `svgo` yalnız derleme sırasında, projenin kendi SVG dosyalarını işlerken çalışır; ziyaretçiye giden koda girmez ve kullanıcı girdisi işlemez. Zorla sürüm değiştirmek (npm `overrides`) onaysız sürüm değişikliği olur ve zinciri bozabilir; yapılmadı. `npm audit fix --force` Astro'yu 5.15.9'a düşürür (kırıcı değişiklik); **çalıştırılmadı**. **Neden derleme ortamıyla sınırlı:** site tamamen statik (sunucu yok); `svgo` yalnız `astro build` sırasında projenin kendi SVG dosyalarını küçültürken çağrılır; ziyaretçi girdisi hiçbir zaman CSS seçici ayrıştırıcısına ulaşmaz; derleme çıktısında istemci JavaScript'i yok (site testi denetliyor). **Karar (ChatGPT denetimi, 10.12.2026):** kayıt altında tut, uyumlu üst sürümü bekle, **canlıya yayından önce yeniden değerlendir**; onaysız bağımlılık değişikliği yapma. **GÖREV 003 kontrolü (10.12.2026):** durum değişmedi — `svgo` en yeni sürümü 4.1.0 hâlâ `css-select ^6` / `css-what ^7` istiyor; `npm audit` 4 orta bulgu. Bağımlılık değiştirilmedi. **15.12.2026 kontrolü:** değişmedi (`svgo` 4.1.0, `css-select ^6`; `npm audit` 4 orta). **GÖREV 004 kontrolü (15.12.2026):** değişmedi (`svgo` 4.1.0 → `css-select ^6`; `css-select` 7.0.0 → `css-what ^8`; `css-what` 8.1.0). GÖREV 004 ile katalog sayfasına küçük bir istemci betiği girdi; bu betik `svgo`/`css-what` kullanmaz ve CSS seçici ayrıştırmaz, risk değerlendirmesi değişmez.
 - ~~**Astro güvenlik bildirimleri:**~~ **Kapandı (GÖREV 002, Astro 7.4.14).** GHSA-mh32-jxcr-mh9f (dinamik etiket adlarında XSS; iskelette dinamik etiket yok) ve GHSA-r3h5-4585-7x3w (`@astrojs/node` görsel ucu; bu proje o adaptörü kullanmıyor, çıktı tamamen statik). Düzeltilmiş sürüm Astro ≥7.4.7, o da Node ≥22.23.4 istiyor. Öneri: bir sonraki görevde Node'u ≥22.23.4'e (CRM'nin `>=22.13` şartıyla uyumlu) ve Astro'yu güncel 7.4.x sürümüne yükseltmek.
 - ~~CRM izolasyonu kalıcı değil~~ — **çözüldü** (04.12.2026, onaylı iki ayar; bkz. §6).
 - CRM `pnpm lint` önceden var olan 29 hata / 9 uyarı veriyor (CRM kaynak kodunda; bu görevde dokunulmadı).
@@ -260,6 +310,7 @@ Ortam: Windows 11, Node 22.14.0, pnpm 11.25.0 (corepack), npm 10.9.2, Chrome (he
 - `lib/initial-students.ts` içinde kaynak kodda kişisel veri.
 - Katalog verisi ve üniversite görsellerinin güncelliği ve lisansı doğrulanmadı.
 - **GÖREV 003 pazarlama metinleri onay bekliyor:** ana sayfa bölümleri (`website/src/content/sections/`) ve ülke sayfalarının süreç/SSS metinleri Claude taslağıdır (1. denetimden sonra yeniden yazıldı); ChatGPT incelemesi, Kazakça/Rusça ana dil kontrolü ve proje sahibi onayı olmadan yayınlanmaz (`draft`). Hizmet listesi (`services`) proje sahibince doğrulanmalı.
+- **GÖREV 004 açık konuları:** uzmanlık alanı kategori listesi onay bekliyor (Issue #9; onaya kadar kategori filtresi yok, program adına göre arama var). Önlisans ("Колледж — 2 года") seviyesi onay bekliyor; CRM kataloğundaki 32 program buna bağlı. CRM eşleştirme planındaki açık sorular: uzaktan eğitim bilgisi, üniversite adı dili, görsel lisansları (`docs/gorev-004/crm-eslestirme-plani.md` §6). Katalog verisi sayfaya gömülü; yüzlerce programa çıkınca sayfa boyutu yeniden ölçülmeli.
 - **Sınav, burs ve vize bilgileri yıllık değişir:** TR-YÖS takvimi, Türkiye Bursları ve CGS koşulları, CSCA zorunluluğu ve vize kuralları her yayından önce resmî kaynaklarla yeniden kontrol edilmeli (`verifiedAt`). Göç İdaresi öğrenci ikameti sayfası ve Kazakistan vatandaşlarının Türkiye'ye vizesiz kalış süresi henüz resmî kaynaktan doğrulanamadı.
 - Başlangıç sayfası metinleri geçici taslaktır. GÖREV 002 örnek içerikleri doğrulanmadığı için `draft`; yayına alma süreci README'de.
 - **Node 22.23.5 bu bilgisayarda yan kurulum:** Mevcut Node 22.14.0 kurulumu (içinde başka global araçlar var) bozulmasın diye 22.23.5 ayrı klasöre kuruldu (`C:\Users\alper\AppData\Local\Programs\node-22.23.5`, SHA256 resmî listeyle doğrulandı) ve testlerde o kullanıldı. Diğer geliştiriciler `website/.node-version` sürümünü kullanmalı.
@@ -281,11 +332,12 @@ Ortam: Windows 11, Node 22.14.0, pnpm 11.25.0 (corepack), npm 10.9.2, Chrome (he
 - [x] GÖREV 003: ana sayfa (9 bölüm), Türkiye/Çin sayfa şablonu, ortak bölüm bileşenleri, `sections` koleksiyonu ve onay kuralı, CTA (formsuz), testler, Lighthouse
 - [x] GÖREV 003 1. denetim düzeltmesi: danışmanlık odaklı metinler ve `services` bölümü, TR-YÖS, CSCA/HSK, burs/vize bilgileri resmî kaynaklarla, `claims` şema kuralı, testler (15.12.2026)
 - [x] GÖREV 003: ChatGPT 2. denetim ONAY, proje sahibi KABUL, PR #7 birleştirmesi (`339418f`), Issue #6 kapatıldı (15.12.2026)
+- [x] GÖREV 004 başlangıcı (Issue #9, dal, 7 teknik karar); katalog ve filtreler, üniversite ve program sayfaları, sentetik test derlemesi, CRM eşleştirme planı, testler (15.12.2026) — denetim bekliyor
 - [ ] Yönetim paneli: sonraki görevler (§7)
 
 ## 12. Sıradaki çalışma
 
-GÖREV 003 tamamlandı (PR #7 → `339418f`, Issue #6 kapalı). Sıradaki görev **GÖREV 004 — üniversite kataloğu ve gelişmiş filtreleme**; ChatGPT bu kapanış kaydını denetledikten sonra ayrıntılı kapsamı hazırlayacak. Talimat gelmeden Issue veya çalışma dalı açılmayacak.
+GÖREV 004 PR #10 ile ChatGPT teknik denetimine sunuldu. Uzmanlık alanı kategori listesi ve önlisans seviyesi onay bekliyor; kategori filtresi onaydan sonra aynı PR'a eklenecek. Tüm içerik `draft`. PR birleştirilmeyecek, Issue #9 kapatılmayacak, GÖREV 005'e başlanmayacak (ChatGPT teknik onayı ve proje sahibi kabulü olmadan).
 
 **Sonraki görevlere devredilen açık konular ve teknik riskler:**
 

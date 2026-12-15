@@ -1,0 +1,154 @@
+---
+// Program detay sayfası (GÖREV 004, K12). Adres: /{dil}/universities/{üniversite-slug}/{program-slug}/ (karar 5).
+// Yalnız görünür programlar (yayın derlemesinde: yayınlanmış) için üretilir. Bilinmeyen ücret/burs uydurulmaz.
+import Base from "../../../../layouts/Base.astro";
+import SourceList from "../../../../components/SourceList.astro";
+import Cta from "../../../../components/Cta.astro";
+import { LANGS, fill, formatDate, formatMoney, paths, t, alternates, type Lang } from "../../../../i18n/index.ts";
+import { countryOf, getSiteData, programsOf, type Program, type University } from "../../../../lib/content.ts";
+import { refId } from "../../../../lib/integrity.ts";
+
+export async function getStaticPaths() {
+  const d = await getSiteData();
+  return LANGS.flatMap((lang) =>
+    d.programs.flatMap((p) => {
+      const u = d.universities.find((x) => x.id === refId(p.data.university));
+      // Üniversitesi görünmeyen program sayfası üretilmez (bütünlük denetimi yayında bunu zaten engeller).
+      return u ? [{ params: { lang, slug: u.data.slug, program: p.data.slug }, props: { p, u } }] : [];
+    }),
+  );
+}
+
+const lang = Astro.params.lang as Lang;
+const { p, u } = Astro.props as { p: Program; u: University };
+const ui = t(lang);
+const d = await getSiteData();
+const country = countryOf(d, u);
+const field = p.data.field[lang];
+const levelName = ui.levelNames[p.data.level];
+const languageName = ui.languageNames[p.data.language];
+// Aynı üniversitede aynı ad ve seviyede başka program varsa (ör. farklı dil) başlık dil ile ayrılır.
+const twin = programsOf(d, u).some(
+  (x) => x.id !== p.id && x.data.field[lang] === field && x.data.level === p.data.level,
+);
+const title = `${field}, ${levelName}${twin ? `, ${languageName}` : ""} — ${u.data.name}`;
+const description = fill(ui.programSeoDescription, {
+  program: field,
+  university: u.data.name,
+  city: u.data.city[lang],
+  level: levelName,
+  language: languageName,
+});
+const tuition = p.data.tuition;
+const { cta } = d.sections;
+const sch = p.data.scholarship;
+---
+
+<Base
+  lang={lang}
+  title={title}
+  description={description}
+  alternates={alternates(Object.fromEntries(LANGS.map((l) => [l, paths.program(l, u.data.slug, p.data.slug)])), paths.universities)}
+  breadcrumbs={[
+    { label: ui.universities, href: paths.universities(lang) },
+    { label: u.data.name, href: paths.university(lang, u.data.slug) },
+    { label: field },
+  ]}
+  draft={p.data.status === "draft" || u.data.status === "draft"}
+>
+  <h1>{field}</h1>
+  <p class="lead">
+    <a href={paths.university(lang, u.data.slug)}>{u.data.name}</a> · {country.data.title[lang]} · {u.data.city[lang]}
+  </p>
+
+  <section aria-labelledby="program-details">
+    <h2 id="program-details">{ui.programDetails}</h2>
+    <dl class="facts">
+      <dt>{ui.university}</dt>
+      <dd><a href={paths.university(lang, u.data.slug)}>{u.data.name}</a></dd>
+      <dt>{ui.country}</dt>
+      <dd><a href={paths.country(lang, country.data.slug)}>{country.data.title[lang]}</a></dd>
+      <dt>{ui.city}</dt>
+      <dd>{u.data.city[lang]}</dd>
+      <dt>{ui.type}</dt>
+      <dd>{ui.typeNames[u.data.type]}</dd>
+      <dt>{ui.level}</dt>
+      <dd>{levelName}</dd>
+      <dt>{ui.language}</dt>
+      <dd>{languageName}</dd>
+      <dt>{ui.duration}</dt>
+      <dd>{p.data.duration[lang]}</dd>
+      <dt>{ui.tuition}</dt>
+      <dd>
+        {
+          !tuition ? (
+            ui.tuitionUnknown
+          ) : tuition.amount === 0 ? (
+            ui.free
+          ) : (
+            <>
+              {formatMoney(lang, tuition.amount, tuition.currency)} {ui.periodNames[tuition.period]}
+              {tuition.period !== "year" && <span class="note">{ui.feeNotAnnual}</span>}
+            </>
+          )
+        }
+      </dd>
+      {
+        p.data.academicYear && (
+          <>
+            <dt>{ui.academicYear}</dt>
+            <dd>{p.data.academicYear}</dd>
+          </>
+        )
+      }
+      <dt>{ui.scholarship}</dt>
+      <dd>
+        {ui.scholarshipStatusNames[sch.status]}
+        {sch.note && <span class="note">{sch.note[lang]}</span>}
+      </dd>
+      {
+        p.data.requirements && (
+          <>
+            <dt>{ui.requirements}</dt>
+            <dd>{p.data.requirements[lang]}</dd>
+          </>
+        )
+      }
+      {
+        p.data.dates.length > 0 && (
+          <>
+            <dt>{ui.dates}</dt>
+            <dd>
+              <ul class="dates">
+                {p.data.dates.map((x) => (
+                  <li>
+                    {x.label[lang]}: {formatDate(lang, x.date)}
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </>
+        )
+      }
+    </dl>
+  </section>
+
+  <SourceList lang={lang} sources={[p.data.source]} verifiedAt={p.data.verifiedAt} />
+
+  {cta && <Cta lang={lang} title={cta.data.title[lang]} intro={cta.data.intro?.[lang]} draft={cta.data.status === "draft"} />}
+</Base>
+
+<style>
+  .facts {
+    max-width: var(--ie-prose);
+  }
+  .note {
+    display: block;
+    font-size: var(--ie-text-sm);
+    color: var(--ie-muted);
+  }
+  .dates {
+    margin: 0;
+    padding-left: var(--ie-space-4);
+  }
+</style>

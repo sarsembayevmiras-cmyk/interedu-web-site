@@ -6,6 +6,9 @@ export default defineConfig({
   // Domain henüz alınmadı. Alınınca buraya yazılacak (sitemap ve hreflang için gerekli):
   // site: "https://ornek.kz",
   // Çıktı türü varsayılan olarak statiktir (her sayfa önceden HTML üretilir).
+  // Sentetik test derlemesi (INTEREDU_FIXTURES=1, scripts/build-fixtures.mjs) ayrı önbellek kullanır:
+  // içerik deposu normal derlemeyle paylaşılmaz, sentetik kayıt normal derlemeye taşınamaz.
+  ...(process.env.INTEREDU_FIXTURES === "1" ? { cacheDir: "./node_modules/.astro-fixtures" } : {}),
   trailingSlash: "always",
   i18n: {
     locales: ["kk", "ru"],

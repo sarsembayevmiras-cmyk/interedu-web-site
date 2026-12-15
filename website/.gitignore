@@ -2,6 +2,7 @@
 node_modules/
 dist/
 dist-drafts/
+dist-fixtures/
 .astro/
 
 # Ortam dosyaları ve gizli bilgiler (gerçek değerler asla depoya girmez)

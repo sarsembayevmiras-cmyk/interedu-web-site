@@ -1,8 +1,12 @@
 ---
+// Üniversite kataloğu (GÖREV 004). Liste ve detay bağlantıları JavaScript'siz çalışır (sunucu tarafında üretilir).
+// Arama ve filtreler küçük, bağımlılıksız bir istemci betiğiyle (src/scripts/catalog.ts) çalışır; betik yalnız bu
+// sayfada vardır ve yalnız sayfadaki görünür (yayın derlemesinde: yayınlanmış) kayıtların verisini kullanır.
 import Base from "../../../layouts/Base.astro";
 import Card from "../../../components/Card.astro";
-import { LANGS, alternates, paths, t, type Lang } from "../../../i18n/index.ts";
-import { countryOf, getSiteData } from "../../../lib/content.ts";
+import { LANGS, alternates, fill, formatMoney, paths, t, type Lang } from "../../../i18n/index.ts";
+import { countryOf, getSiteData, programsOf } from "../../../lib/content.ts";
+import { catalogAllowed, catalogData, feeSummary, safeJson, scholarshipSummary } from "../../../lib/catalog.ts";
 
 export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang } }));
 
@@ -10,11 +14,24 @@ const lang = Astro.params.lang as Lang;
 const ui = t(lang);
 const d = await getSiteData();
 const sectionAlternates = alternates(Object.fromEntries(LANGS.map((l) => [l, paths.universities(l)])), paths.home);
+
+const unis = catalogData(d.universities, d.programs);
+const allowed = catalogAllowed(unis);
+const countryName = Object.fromEntries(d.countries.map((c) => [c.id, c.data.title[lang]]));
+const cityName = Object.fromEntries(d.universities.map((u) => [u.data.citySlug, u.data.city[lang]]));
+const list = (xs: string[]) => xs.join(", ");
+const money = (n: number, c: string) => (n === 0 ? ui.free : formatMoney(lang, n, c));
+const range = (r: { min: number; max: number; currency: string }) =>
+  r.min === r.max ? money(r.min, r.currency) : `${money(r.min, r.currency)} – ${money(r.max, r.currency)}`;
+const total = d.universities.length;
+const countText = fill(ui.resultCount, { n: total });
+// İstemci betiğinin verisi: yalnız filtre için gereken alanlar ve bu dildeki şehir adları.
+const clientData = safeJson({ universities: unis, allowed, cityNames: cityName, labels: { count: ui.resultCount } });
 ---
 
 <Base
   lang={lang}
-  title={ui.universities}
+  title={ui.catalogTitle}
   description={ui.universitiesLead}
   alternates={sectionAlternates}
   breadcrumbs={[{ label: ui.universities }]}
@@ -22,35 +39,355 @@ const sectionAlternates = alternates(Object.fromEntries(LANGS.map((l) => [l, pat
   <h1>{ui.universities}</h1>
   <p class="lead">{ui.universitiesLead}</p>
   {
-    d.universities.length === 0 ? (
+    total === 0 ? (
       <p class="empty">{ui.emptyUniversities}</p>
     ) : (
-      <ul class="grid">
-        {
-          d.universities.map((u) => (
-            <li>
-              <Card
-                level={2}
-                href={paths.university(lang, u.data.slug)}
-                title={u.data.name}
-                meta={`${countryOf(d, u).data.title[lang]} · ${u.data.city[lang]}`}
-                badge={u.data.status === "draft" ? ui.draftBadge : undefined}
-              >
-                <p>{ui.typeNames[u.data.type]}</p>
-              </Card>
-            </li>
-          ))
-        }
-      </ul>
+      <div class="catalog">
+        <noscript>
+          <p class="catalog__note">{ui.noscriptFilters}</p>
+        </noscript>
+        <div class="catalog__filters" data-catalog-filters>
+          <button type="button" class="filters-toggle" data-filters-toggle aria-expanded="false" aria-controls="catalog-filters">
+            {ui.filtersShow}
+          </button>
+          <form id="catalog-filters" class="filters" role="search" aria-labelledby="catalog-filters-title" data-catalog-form>
+            <h2 id="catalog-filters-title" class="filters__title">{ui.filters}</h2>
+            <div class="field">
+              <label for="f-q">{ui.filterName}</label>
+              <input id="f-q" name="q" type="search" maxlength="100" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="f-country">{ui.country}</label>
+              <select id="f-country" name="country">
+                <option value="">{ui.filterAny}</option>
+                {d.countries.filter((c) => allowed.countries.includes(c.id)).map((c) => <option value={c.id}>{countryName[c.id]}</option>)}
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-city">{ui.city}</label>
+              <select id="f-city" name="city">
+                <option value="">{ui.filterAny}</option>
+                {Object.keys(allowed.cities)
+                  .sort((a, b) => cityName[a].localeCompare(cityName[b], lang))
+                  .map((c) => (
+                    <option value={c}>{cityName[c]}</option>
+                  ))}
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-type">{ui.type}</label>
+              <select id="f-type" name="type">
+                <option value="">{ui.filterAny}</option>
+                {allowed.types.map((x) => <option value={x}>{ui.typeNames[x as "state"]}</option>)}
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-level">{ui.level}</label>
+              <select id="f-level" name="level">
+                <option value="">{ui.filterAny}</option>
+                {allowed.levels.map((x) => <option value={x}>{ui.levelNames[x as "bachelor"]}</option>)}
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-program">{ui.filterProgram}</label>
+              <input id="f-program" name="program" type="search" maxlength="100" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="f-language">{ui.language}</label>
+              <select id="f-language" name="language">
+                <option value="">{ui.filterAny}</option>
+                {allowed.languages.map((x) => <option value={x}>{ui.languageNames[x as "tr"]}</option>)}
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-scholarship">{ui.scholarship}</label>
+              <select id="f-scholarship" name="scholarship">
+                <option value="">{ui.filterAny}</option>
+                {allowed.scholarships.map((x) => <option value={x}>{ui.scholarshipStatusNames[x]}</option>)}
+              </select>
+            </div>
+            {
+              allowed.currencies.length > 0 && (
+                <fieldset class="field fee">
+                  <legend>{ui.annualFees}</legend>
+                  <label for="f-currency">{ui.filterFeeCurrency}</label>
+                  <select id="f-currency" name="currency" aria-describedby="f-fee-hint">
+                    <option value="">{ui.filterAny}</option>
+                    {allowed.currencies.map((x) => <option value={x}>{x}</option>)}
+                  </select>
+                  <div class="fee__range">
+                    <div>
+                      <label for="f-min">{ui.filterFeeMin}</label>
+                      <input id="f-min" name="min" type="number" inputmode="numeric" min="0" step="1" aria-describedby="f-fee-need" />
+                    </div>
+                    <div>
+                      <label for="f-max">{ui.filterFeeMax}</label>
+                      <input id="f-max" name="max" type="number" inputmode="numeric" min="0" step="1" aria-describedby="f-fee-need" />
+                    </div>
+                  </div>
+                  <p id="f-fee-need" class="field__hint" data-fee-need>{ui.filterFeeNeedsCurrency}</p>
+                  <p id="f-fee-hint" class="field__hint">{ui.filterFeeHint}</p>
+                </fieldset>
+              )
+            }
+            <button type="button" class="filters__clear" data-catalog-clear>{ui.clearFilters}</button>
+          </form>
+        </div>
+        <div class="catalog__results" data-catalog-results>
+          <p class="catalog__count" role="status" aria-live="polite" aria-atomic="true" data-catalog-count>{countText}</p>
+          <div class="catalog__empty" data-catalog-empty hidden>
+            <p>{ui.noResults}</p>
+            <button type="button" class="filters__clear" data-catalog-clear>{ui.clearFilters}</button>
+          </div>
+          <ul class="grid catalog__list">
+            {
+              d.universities.map((u) => {
+                const programs = programsOf(d, u);
+                const fees = feeSummary(programs.map((p) => p.data));
+                const sch = scholarshipSummary(programs.map((p) => p.data));
+                return (
+                  <li data-uni={u.data.slug}>
+                    <Card
+                      level={2}
+                      href={paths.university(lang, u.data.slug)}
+                      title={u.data.name}
+                      meta={`${countryOf(d, u).data.title[lang]} · ${u.data.city[lang]}`}
+                      badge={u.data.status === "draft" ? ui.draftBadge : undefined}
+                      image={u.data.image && { src: u.data.image.src, alt: u.data.image.alt[lang] }}
+                    >
+                      <dl class="uni-facts">
+                        <dt>{ui.type}</dt>
+                        <dd>{ui.typeNames[u.data.type]}</dd>
+                        <dt>{ui.levels}</dt>
+                        <dd>{list(u.data.levels.map((l) => ui.levelNames[l]))}</dd>
+                        <dt>{ui.languages}</dt>
+                        <dd>{list(u.data.languages.map((l) => ui.languageNames[l]))}</dd>
+                        <dt>{ui.programCount}</dt>
+                        <dd>{programs.length}</dd>
+                        <dt>{ui.annualFees}</dt>
+                        <dd>{fees.length ? list(fees.map(range)) : ui.tuitionUnknown}</dd>
+                        <dt>{ui.scholarship}</dt>
+                        <dd>{ui.scholarshipSummary[sch]}</dd>
+                      </dl>
+                      {programs.length > 0 && (
+                        <div class="uni-programs" data-programs hidden>
+                          <p class="uni-programs__title">{ui.matchingPrograms}</p>
+                          <ul>
+                            {programs.map((p) => (
+                              <li data-program={p.data.slug}>
+                                <a href={paths.program(lang, u.data.slug, p.data.slug)}>{p.data.field[lang]}</a>
+                                <span class="uni-programs__meta">
+                                  {" "}
+                                  · {ui.levelNames[p.data.level]} · {ui.languageNames[p.data.language]}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </Card>
+                  </li>
+                );
+              })
+            }
+          </ul>
+        </div>
+      </div>
+      <script is:inline type="application/json" id="catalog-data" set:html={clientData} />
+      <script>
+        import "../../../scripts/catalog.ts";
+      </script>
     )
   }
 </Base>
 
 <style>
-  .empty {
+  .empty,
+  .catalog__note {
     padding: var(--ie-space-4);
     border-left: 4px solid var(--ie-warm);
     background: var(--ie-warm-bg);
     max-width: var(--ie-prose);
+  }
+  .catalog {
+    display: grid;
+    gap: var(--ie-space-6);
+  }
+  /*
+   * Filtre paneli yalnız betik açıkken görünür; JS kapalıyken liste tek başına çalışır.
+   * Betik açık tarayıcıda panel ilk boyamadan itibaren yerindedir (düzen kayması yok). "scripting" medya
+   * sorgusunu bilmeyen tarayıcıda betik "is-ready" ekleyerek gösterir.
+   * Liste, adresteki filtre uygulanana kadar görünmez tutulur (kartlar gizlenirken kayma olmasın);
+   * betik çalışmazsa 1,5 sn sonra kendiliğinden görünür.
+   */
+  .catalog__filters {
+    display: none;
+  }
+  .catalog__filters.is-ready {
+    display: block;
+  }
+  @media (scripting: enabled) {
+    .catalog__filters {
+      display: block;
+    }
+    .catalog__results:not(.is-ready) {
+      visibility: hidden;
+      animation: catalog-reveal 0s linear 1.5s forwards;
+    }
+  }
+  @keyframes catalog-reveal {
+    to {
+      visibility: visible;
+    }
+  }
+  [hidden] {
+    display: none !important;
+  }
+  .filters-toggle,
+  .filters__clear {
+    font: inherit;
+    font-weight: 600;
+    min-height: 44px;
+    padding: var(--ie-space-2) var(--ie-space-4);
+    border: 2px solid var(--ie-blue-text);
+    border-radius: var(--ie-radius);
+    background: var(--ie-bg);
+    color: var(--ie-blue-text);
+    cursor: pointer;
+  }
+  .filters-toggle[aria-expanded="true"] {
+    background: var(--ie-blue-text);
+    color: var(--ie-on-dark);
+  }
+  .filters {
+    display: none;
+    gap: var(--ie-space-4);
+    margin-top: var(--ie-space-4);
+    padding: var(--ie-space-4);
+    border: 1px solid var(--ie-border);
+    border-radius: var(--ie-radius-lg);
+    background: var(--ie-surface);
+  }
+  .catalog__filters.is-open .filters {
+    display: grid;
+  }
+  .filters__title {
+    font-size: var(--ie-text-lg);
+    margin: 0;
+  }
+  .field {
+    display: grid;
+    gap: var(--ie-space-1);
+    min-width: 0;
+  }
+  .field label,
+  .field legend {
+    font-weight: 600;
+  }
+  .field input,
+  .field select {
+    font: inherit;
+    width: 100%;
+    min-height: 44px;
+    padding: var(--ie-space-2) var(--ie-space-3);
+    border: 1px solid var(--ie-muted);
+    border-radius: var(--ie-radius);
+    background: var(--ie-bg);
+    color: var(--ie-navy);
+  }
+  .field input:disabled {
+    background: var(--ie-surface);
+    cursor: not-allowed;
+  }
+  .fee {
+    margin: 0;
+    padding: var(--ie-space-3);
+    border: 1px solid var(--ie-border);
+    border-radius: var(--ie-radius);
+  }
+  .fee__range {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--ie-space-3);
+  }
+  .fee__range > div {
+    display: grid;
+    gap: var(--ie-space-1);
+    min-width: 0;
+  }
+  .field__hint {
+    margin: 0;
+    font-size: var(--ie-text-sm);
+    color: var(--ie-muted);
+  }
+  .catalog__count {
+    font-weight: 600;
+    margin: 0 0 var(--ie-space-4);
+  }
+  .catalog__empty {
+    padding: var(--ie-space-4);
+    border-left: 4px solid var(--ie-warm);
+    background: var(--ie-warm-bg);
+    margin-bottom: var(--ie-space-4);
+  }
+  .catalog__empty p {
+    margin-top: 0;
+  }
+  .uni-facts {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, max-content) 1fr;
+    gap: var(--ie-space-1) var(--ie-space-3);
+    margin: var(--ie-space-2) 0 0;
+    font-size: var(--ie-text-sm);
+  }
+  .uni-facts dt {
+    color: var(--ie-muted);
+  }
+  .uni-facts dd {
+    margin: 0;
+  }
+  .uni-programs {
+    margin-top: var(--ie-space-3);
+    padding-top: var(--ie-space-3);
+    border-top: 1px solid var(--ie-border);
+    font-size: var(--ie-text-sm);
+  }
+  .uni-programs__title {
+    font-weight: 600;
+    color: var(--ie-navy) !important;
+  }
+  .uni-programs ul {
+    margin: var(--ie-space-1) 0 0;
+    padding-left: var(--ie-space-4);
+  }
+  .uni-programs li {
+    padding-block: var(--ie-space-1);
+  }
+  /* Kartın tamamı üniversiteye bağlanır; program bağlantıları bu katmanın üstünde ayrı tıklanır. */
+  .uni-programs a {
+    position: relative;
+    z-index: 1;
+  }
+  .uni-programs__meta {
+    color: var(--ie-muted);
+  }
+  @media (min-width: 768px) {
+    .catalog {
+      grid-template-columns: minmax(15rem, 18rem) 1fr;
+      align-items: start;
+    }
+    .filters-toggle {
+      display: none;
+    }
+    .filters,
+    .catalog__filters.is-open .filters {
+      display: grid;
+      margin-top: 0;
+      position: sticky;
+      top: var(--ie-space-4);
+    }
+    .catalog__list {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    }
   }
 </style>

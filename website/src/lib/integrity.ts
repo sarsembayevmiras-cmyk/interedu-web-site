@@ -14,8 +14,8 @@ interface Base {
 }
 export interface IntegrityInput {
   countries: Entry<Base & { slug: string; code: string }>[];
-  universities: Entry<Base & { slug: string; country: Ref }>[];
-  programs: Entry<Base & { university: Ref }>[];
+  universities: Entry<Base & { slug: string; country: Ref; citySlug?: string; city?: { kk: string; ru: string } }>[];
+  programs: Entry<Base & { university: Ref; slug: string }>[];
   articles: Entry<Base & { lang: string; slug: string; translationKey: string; countries: Ref[]; universities: Ref[] }>[];
   sections?: Entry<Base & { consentDocumented?: boolean }>[];
 }
@@ -42,11 +42,24 @@ export function checkIntegrity(d: IntegrityInput): string[] {
   unique("Ülke slug", d.countries.map((e) => [e.data.slug, e.id]));
   unique("Ülke kodu", d.countries.map((e) => [e.data.code, e.id]));
   unique("Üniversite slug", d.universities.map((e) => [e.data.slug, e.id]));
+  // Program adresi /{dil}/universities/{üniversite}/{program}/: slug üniversite içinde benzersiz olmalı (karar 5).
+  unique("Program slug (üniversite içinde)", d.programs.map((e) => [`${refId(e.data.university)}/${e.data.slug}`, e.id]));
   unique("Makale slug (dil içinde)", d.articles.map((e) => [`${e.data.lang}/${e.data.slug}`, e.id]));
   unique(
     "Makale çeviri anahtarı (dil içinde)",
     d.articles.map((e) => [`${e.data.lang}/${e.data.translationKey}`, e.id]),
   );
+
+  // Şehir kimliği (katalog filtresi): aynı kimlik her yerde aynı ülke ve aynı şehir adı demek.
+  const cities = new Map<string, Entry<Base & { slug: string; country: Ref; citySlug?: string; city?: { kk: string; ru: string } }>>();
+  for (const u of d.universities) {
+    if (!u.data.citySlug) continue;
+    const first = cities.get(u.data.citySlug);
+    if (!first) cities.set(u.data.citySlug, u);
+    else if (refId(first.data.country) !== refId(u.data.country) || JSON.stringify(first.data.city) !== JSON.stringify(u.data.city)) {
+      errors.push(`Şehir kimliği "${u.data.citySlug}": ${first.id} ve ${u.id} kayıtlarında farklı ülke veya şehir adı`);
+    }
+  }
 
   for (const c of d.countries) {
     if (RESERVED_SLUGS.includes(c.data.slug)) errors.push(`Ülke ${c.id}: "${c.data.slug}" ayrılmış bir adres, slug olamaz`);

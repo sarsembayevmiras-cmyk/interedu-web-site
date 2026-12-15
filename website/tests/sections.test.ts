@@ -46,7 +46,7 @@ test("ülke: burs ve maliyet isteğe bağlı; verilirse iki dil zorunlu", () => 
 
 test("üniversite: featured varsayılan false", () => {
   const r = s.university.safeParse({
-    slug: "u", name: "U", country: "turkey", city: L("c"), type: "state", languages: ["tr"], levels: ["bachelor"],
+    slug: "u", name: "U", country: "turkey", city: L("c"), citySlug: "c", type: "state", languages: ["tr"], levels: ["bachelor"],
     website: "https://u.edu/", description: L("d"), seo: { title: L("t"), description: L("d") },
     sources: [{ title: "s", url: "https://u.edu/" }], status: "draft",
   });

@@ -21,6 +21,7 @@ export const validUniversity = () => ({
   name: "Sakarya Üniversitesi",
   country: "turkey",
   city: L("Sakarya"),
+  citySlug: "sakarya",
   type: "state",
   languages: ["tr"],
   levels: ["bachelor"],
@@ -34,10 +35,12 @@ export const validUniversity = () => ({
 
 export const validProgram = () => ({
   university: "sakarya",
+  slug: "international-relations",
   field: L("Uluslararası İlişkiler"),
   level: "bachelor",
   language: "tr",
   duration: L("4 yıl"),
+  scholarship: { status: "unknown" },
   source: src,
   verifiedAt: "2026-12-01",
   status: "published",
