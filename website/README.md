@@ -26,9 +26,11 @@ npm run dev        # geliştirme sunucusu (taslaklar dahil): http://127.0.0.1:43
 | `npm run preview` | `dist/` klasörünü yerelde sunar: http://127.0.0.1:4321/ |
 | `npm run build:drafts` | Taslak önizleme derlemesi → `dist-drafts/` (taslaklar dahil, sayfada "Жоба / Черновик" uyarısı) |
 | `npm run preview:drafts` | `dist-drafts/` klasörünü yerelde sunar |
+| `npm run build:fixtures` | **Sentetik test derlemesi** → `dist-fixtures/`: içerik `tests/fixtures/content/` klasöründen (uydurma, `FIXTURE` etiketli). Yalnız katalog filtrelerini sınamak için; yayına gitmez |
+| `npm run preview:fixtures` | `dist-fixtures/` klasörünü yerelde sunar |
 | `npm run check` | Astro ve TypeScript tip kontrolü |
 | `npm run test:unit` | Birim testleri (`tests/`): şemalar, hatalı veri, ilişkiler, dil eşleştirmesi, renk kontrastı |
-| `npm test` | Hepsi: tip kontrolü → birim testleri → yayın derlemesi → duman testi → site testi → taslak derlemesi → site testi |
+| `npm test` | Hepsi: tip kontrolü → birim testleri → yayın derlemesi → duman testi → site testi → taslak derlemesi → site testi → sentetik derleme → site testi |
 
 ## Adresler
 
@@ -37,8 +39,9 @@ npm run dev        # geliştirme sunucusu (taslaklar dahil): http://127.0.0.1:43
 | `/` | Varsayılan dile (`/kk/`) yönlendirir |
 | `/kk/`, `/ru/` | Ana sayfa: giriş (hero), yönler, Neden Inter Edu, süreç, öne çıkan üniversiteler, öğrenci hikâyeleri (yalnız izinli), SSS, son makaleler, başvuru çağrısı (CTA). İçeriği olmayan bölüm gösterilmez |
 | `/{dil}/{ülke}/` | Ülke sayfası (ör. `/kk/turkey/`, `/ru/china/`): eğitim sistemi ve seviyeler, başvuru şartları, süreç, üniversiteler, burs/maliyet, SSS, ilgili makaleler, kaynaklar, CTA |
-| `/{dil}/universities/` | Üniversite listesi |
-| `/{dil}/universities/{slug}/` | Üniversite ve programları (ör. `/ru/universities/sakarya/`) |
+| `/{dil}/universities/` | **Üniversite kataloğu**: kartlar (ülke, şehir, tür, seviyeler, diller, program sayısı, yıllık ücret, burs) ve arama/filtreler. Filtre durumu adreste: `?q=&country=&city=&type=&level=&language=&program=&scholarship=&currency=&min=&max=` |
+| `/{dil}/universities/{slug}/` | Üniversite: tanıtım, bilgiler, başvuru koşulları, programlar, kaynaklar, CTA (ör. `/ru/universities/sakarya/`) |
+| `/{dil}/universities/{üniversite}/{program}/` | Program: seviye, dil, süre, ücret, akademik yıl, burs, kabul şartları, tarihler, kaynak, CTA (ör. `/kk/universities/sakarya/international-relations/`). İki dilde aynı slug |
 | `/{dil}/articles/` | Makale listesi |
 | `/{dil}/articles/{slug}/` | Makale; slug dile göre farklı olabilir (ör. `/kk/articles/turkiyaga-tusu-qadamdary/`) |
 
@@ -74,6 +77,10 @@ npm run dev        # geliştirme sunucusu (taslaklar dahil): http://127.0.0.1:43
 4. **Yayına alma:** Aynı PR'da `"status": "published"` ve `"verifiedAt": "<kontrol tarihi>"` yazılır. İlişkili kayıtlar (ör. üniversite → ülke, makale → üniversite) da yayında olmalı; değilse derleme hangi bağlantının sorunlu olduğunu söyler.
 5. **Doğrulama:** `npm test` geçmeli; PR ChatGPT denetiminden ve proje sahibi kabulünden sonra birleştirilir.
 6. **Güncellik:** Bilgi değiştiğinde (yeni akademik yıl, kural değişikliği) kaynak yeniden kontrol edilir ve `verifiedAt` güncellenir.
+- **Program alanları (GÖREV 004):** `slug` zorunlu (adres; aynı üniversite içinde benzersiz). `scholarship.status` zorunlu ve varsayılansız: `available` / `unavailable` / `unknown` — "bilinmiyor" hiçbir zaman "yok" sayılmaz; `scholarship.note` isteğe bağlı açıklama. Doğrulanmış ücretsiz eğitim `tuition.amount: 0` ile yazılır; **bilinmeyen ücret 0 yazılmaz**, `tuition` hiç yazılmaz.
+- **Üniversite alanları (GÖREV 004):** `citySlug` zorunlu (dilden bağımsız şehir kimliği, ör. `istanbul`; aynı kimlik her yerde aynı ülke ve aynı şehir adı olmalı). `admissionRequirements` isteğe bağlı; yoksa sayfa ülkenin genel koşullarına bağlanır.
+- **Katalog ücret filtresi:** yalnız `period: "year"`, akademik yılı ve para birimi belli ücretler. Dönemlik/toplam ücret yıllığa çevrilmez, para birimleri birbirine çevrilmez; ücret filtresi seçilen para birimine bakar. Ücret filtresi kapalıyken ücreti bilinmeyen programlar da listelenir.
+- **Katalog ve JavaScript:** kart listesi ve detay bağlantıları JavaScript'siz çalışır. Arama/filtre, yalnız katalog sayfasında yüklenen küçük, bağımlılıksız bir betikle çalışır (`src/scripts/catalog.ts`; mantık `src/lib/catalog-filter.ts`). Diğer sayfalarda istemci JavaScript'i yoktur (testler denetler).
 - **Ücret ve burs** bilinmiyorsa yazılmaz; sayfada "Нақтыланады / Уточняется" görünür. Ücret yazılırsa akademik yıl zorunludur. **Uydurma ücret, burs, sıralama veya garanti yazılmaz.**
 - Alanların tam listesi ve kuralları: `src/content/schemas.ts`. Hatalı veri (eksik çeviri, yanlış tarih, olmayan kayda başvuru, yinelenen slug) derlemeyi durdurur ve hatayı Türkçe açıklar.
 
@@ -88,6 +95,9 @@ website/
   src/lib/integrity.ts      Kayıtlar arası denetim (eksik başvuru, yinelenen slug, taslağa bağlanma)
   src/lib/content.ts        Sayfaların içerik erişimi
   src/lib/visibility.ts     Hangi içeriğin hangi derlemede görüneceği (taslak filtresi)
+  src/lib/catalog-filter.ts Katalog arama/filtre mantığı ve adres parametreleri (saf; tarayıcı + birim testi)
+  src/lib/catalog.ts        Katalog verisi ve kart özetleri (derleme zamanı)
+  src/scripts/catalog.ts    Katalog sayfasının istemci betiği (yalnız /{dil}/universities/)
   src/i18n/                 Arayüz metinleri (ui.json) ve dil yardımcıları (adresler, dil eşleştirmesi)
   src/styles/global.css     Ortak tasarım değişkenleri (renk, yazı, boşluk, odak)
   src/components/           Header, Footer, Navigation, LanguageSwitcher, Container, Breadcrumbs,
@@ -97,10 +107,12 @@ website/
   src/pages/                Sayfalar ([lang]/…, 404, kök yönlendirme)
   public/                   Doğrudan sunulan dosyalar (robots.txt, favicon)
   tests/                    Birim testleri (node --test)
+  tests/fixtures/content/   Sentetik katalog verisi (yalnız build:fixtures; yayına ve taslak önizlemeye girmez)
   scripts/smoke-test.mjs    Temel derleme kontrolleri (GÖREV 001'den, 20 kontrol)
   scripts/site-test.mjs     Derlenmiş sitenin kapsamlı testi; beklentileri içerik dosyalarından okur
                             (yayınlanmamış içerik sızıntısı, bağlantılar, dil, SEO, erişilebilirlik)
   scripts/build-drafts.mjs  Taslak önizleme derlemesi
+  scripts/build-fixtures.mjs Sentetik test derlemesi (INTEREDU_FIXTURES=1, ayrı önbellek)
 ```
 
 ## Bilinen ortam notları
