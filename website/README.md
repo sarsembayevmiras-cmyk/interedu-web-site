@@ -52,7 +52,7 @@ npm run dev        # geliştirme sunucusu (taslaklar dahil): http://127.0.0.1:43
 | Üniversite | `src/content/universities/<kimlik>.json` | `"country": "turkey"` → ülkenin kimliği |
 | Program | `src/content/programs/<kimlik>.json` | `"university": "sakarya"` → üniversitenin kimliği |
 | Makale | `src/content/articles/kk/<ad>.md`, `.../ru/<ad>.md` | Her dil ayrı dosya; **aynı `translationKey`** ile eşleşir |
-| Ana sayfa bölümü (pazarlama metni) | `src/content/sections/<bölüm>.json` | Dosya adı: `hero`, `why`, `process`, `faq`, `stories`, `cta`. Başlık, giriş, öğeler (`title` + `text`) iki dilde |
+| Ana sayfa bölümü (pazarlama metni) | `src/content/sections/<bölüm>.json` | Dosya adı: `hero`, `services`, `why`, `process`, `faq`, `stories`, `cta`. Başlık, giriş, öğeler (`title` + `text`) iki dilde; `claims` (`none` / `factual`) zorunlu |
 
 - **Kimlik** dosya adıdır (uzantısız). İlişkiler kimlikle kurulur; `slug` yalnız sayfa adresidir.
 - **Durum:** `"status": "draft"` (taslak) veya `"published"` (yayında). Taslaklar `npm run build` çıktısına (`dist/`) hiç girmez: sayfası, menü bağlantısı, kartı, başlığı yoktur. Yalnız `npm run dev` ve `npm run build:drafts` ile görünür.
@@ -62,6 +62,7 @@ npm run dev        # geliştirme sunucusu (taslaklar dahil): http://127.0.0.1:43
 
 - **Ülke sayfasının ek alanları:** `process` (süreç adımları), `faq` (soru = `title`, yanıt = `text`), `scholarships` ve `costs` (yalnız resmî kaynaktan doğrulanmış genel bilgi; yazılmazsa sayfada "hazırlanıyor" görünür, rakam uydurulmaz). Üniversitede `"featured": true` → ana sayfada öne çıkar.
 - **Pazarlama metinleri** (`sections/`): yayın için proje sahibinin onay tarihi `approvedAt` zorunludur; onaysız metin `draft` kalır ve yayın derlemesinde o bölüm hiç görünmez. Taslak önizlemede "Мәтін жобасы / Черновик текста" işaretiyle görünür. Şirket hakkında olgusal iddia (kuruluş yılı, öğrenci sayısı) kanıtlanmadan yazılmaz (PROJE.md §4).
+- **Olgusal iddia kuralı** (`claims`): her bölüm dosyası olgusal iddia içerip içermediğini açıkça yazar. `"claims": "none"` yalnız Inter Edu'nun kendi hizmetini ve yaklaşımını anlatan metin içindir. Sınav, burs, vize, kabul koşulu, yaş sınırı, tarih gibi doğrulanabilir bilgi içeren bölüm `"claims": "factual"` olur: taslakta bile en az bir resmî kaynak (`sources`) zorunludur, yayında ayrıca resmî kaynaklarla son kontrol tarihi (`verifiedAt`) zorunludur. Kaynaklar bölümün sonunda listelenir. Kural `src/content/schemas.ts` içinde, derleme sırasında uygulanır.
 - **Öğrenci hikâyeleri** (`sections/stories.json`): yalnız öğrencinin yazılı yayın izniyle; yayında `"consentDocumented": true` zorunlu. Dosya yoksa bölüm gösterilmez.
 - **Başvuru çağrısı (CTA):** gerçek form henüz yok. CTA formun açılmadığını açıkça yazar ve yalnız çalışan sayfalara (üniversiteler, makaleler) bağlantı verir; form, girdi alanı, `href="#"` veya sahte "gönderildi" mesajı yoktur (site testi denetler).
 

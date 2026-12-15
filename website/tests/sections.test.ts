@@ -11,7 +11,7 @@ const issues = (schema: z.ZodType, data: unknown) => {
   return r.success ? [] : r.error.issues.map((i) => i.path.join("."));
 };
 const item = { title: L("başlık"), text: L("metin") };
-const validSection = () => ({ title: L("Neden"), items: [item], status: "published", approvedAt: "2026-12-10" });
+const validSection = () => ({ title: L("Neden"), items: [item], claims: "none", status: "published", approvedAt: "2026-12-10" });
 
 test("onaylı bölüm (approvedAt) yayınlanabilir; onaysız bölüm yalnız taslak olabilir", () => {
   assert.deepEqual(issues(section, validSection()), []);
@@ -28,7 +28,7 @@ test("bölüm: iki dil zorunlu, öğe başlık+metin içerir, tanımsız alan re
 
 test("bölüm: kaynak https olmalı; öğe listesi verilmezse boş", () => {
   assert.ok(issues(section, { ...validSection(), sources: [{ title: "x", url: "http://x.kz/" }] }).includes("sources.0.url"));
-  const r = section.safeParse({ title: L("x"), status: "draft" });
+  const r = section.safeParse({ title: L("x"), claims: "none", status: "draft" });
   assert.ok(r.success && r.data.items.length === 0);
 });
 
@@ -51,4 +51,31 @@ test("üniversite: featured varsayılan false", () => {
     sources: [{ title: "s", url: "https://u.edu/" }], status: "draft",
   });
   assert.ok(r.success && r.data.featured === false);
+});
+
+// GÖREV 003 düzeltmesi (ChatGPT madde 6): olgusal iddia içeren bölüm kaynak ve doğrulama tarihi göstermeli.
+const src = [{ title: "ÖSYM", url: "https://www.osym.gov.tr/" }];
+
+test("bölüm: claims alanı zorunlu ve yalnız none/factual olabilir", () => {
+  const { claims: _, ...noClaims } = validSection();
+  assert.ok(issues(section, noClaims).includes("claims"));
+  assert.ok(issues(section, { ...validSection(), claims: "maybe" }).includes("claims"));
+});
+
+test("olgusal bölüm: taslakta bile en az bir kaynak zorunlu", () => {
+  const draft = { ...validSection(), claims: "factual", status: "draft" };
+  assert.ok(issues(section, draft).includes("sources"));
+  assert.deepEqual(issues(section, { ...draft, sources: src }), []);
+});
+
+test("olgusal bölüm: yayında doğrulama tarihi (verifiedAt) ve onay (approvedAt) zorunlu", () => {
+  const pub = { ...validSection(), claims: "factual", sources: src };
+  assert.ok(issues(section, pub).includes("verifiedAt"));
+  assert.deepEqual(issues(section, { ...pub, verifiedAt: "2026-12-15" }), []);
+  const { approvedAt: _, ...unapproved } = { ...pub, verifiedAt: "2026-12-15" };
+  assert.ok(issues(section, unapproved).includes("approvedAt"));
+});
+
+test("olgusal olmayan bölüm: kaynak ve doğrulama tarihi istenmez", () => {
+  assert.deepEqual(issues(section, validSection()), []);
 });

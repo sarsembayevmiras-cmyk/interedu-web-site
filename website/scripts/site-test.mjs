@@ -178,7 +178,7 @@ group("Ana sayfa: bölümler içeriğe göre görünür/gizli; başlık hiyerar�
     const hero = shownSec("hero");
     const h1 = /<h1[^>]*>([^<]*)<\/h1>/.exec(h)?.[1];
     check(h1 === (hero ? hero.title[l] : "Inter Edu"), `/${l}/: h1 "${h1}"`);
-    for (const id of ["why", "process", "faq", "stories"]) {
+    for (const id of ["services", "why", "process", "faq", "stories"]) {
       const s = shownSec(id);
       const block = between(h, id);
       const want = Boolean(s && (s.items ?? []).length);
@@ -187,6 +187,11 @@ group("Ana sayfa: bölümler içeriğe göre görünür/gizli; başlık hiyerar�
         check(block.includes(`>${s.title[l]}</h2>`), `/${l}/ #${id}: başlık`);
         for (const i of s.items) check(block.includes(i.title[l]) && block.includes(i.text[l]), `/${l}/ #${id}: öğe ${i.title[l]}`);
         check(block.includes("Мәтін жобасы") || block.includes("Черновик текста") ? s.status === "draft" : s.status === "published", `/${l}/ #${id}: taslak işareti durumla uyuşmuyor`);
+        // Olgusal bölüm: kaynakları bölüm içinde listelenir (GÖREV 003 düzeltmesi, madde 6).
+        if (s.claims === "factual") {
+          check((s.sources ?? []).length > 0, `/${l}/ #${id}: olgusal bölümün kaynağı yok`);
+          for (const r of s.sources ?? []) check(block.includes(`href="${r.url}"`), `/${l}/ #${id}: kaynak bağlantısı ${r.url}`);
+        }
       }
     }
     if (shownSec("process")) check((between(h, "process").match(/<li class="steps__item"/g) ?? []).length === sec("process").items.length, `/${l}/: süreç adım sayısı`);

@@ -1,6 +1,7 @@
 ---
 // Ana sayfa (GÖREV 003). Bölümler içerikten gelir:
 // - Pazarlama metinleri: src/content/sections/*.json (onaysızsa "draft" → yayın derlemesinde bölüm yok)
+//   Olgusal iddia içeren bölümün ("claims": "factual") kaynakları bölüm sonunda listelenir.
 // - Yönler, üniversiteler, makaleler: içerik koleksiyonları (yalnız görünür kayıtlar)
 // İçeriği olmayan bölüm gösterilmez; böylece yayın çıktısında taslağa bağlantı veya boş bölüm olmaz.
 import Base from "../../layouts/Base.astro";
@@ -20,9 +21,13 @@ export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang } }));
 const lang = Astro.params.lang as Lang;
 const ui = t(lang);
 const d = await getSiteData();
-const { hero, why, process, faq, stories, cta } = d.sections;
+const { hero, services, why, process, faq, stories, cta } = d.sections;
 const isDraft = (s?: { data: { status: string } }) => s?.data.status === "draft";
 const L = (x: { kk: string; ru: string }) => x[lang];
+const src = (s: { data: { sources: { title: string; url: string }[]; verifiedAt?: Date } }) => ({
+  sources: s.data.sources,
+  verifiedAt: s.data.verifiedAt,
+});
 const featured = featuredUniversities(d).slice(0, 6);
 const articles = articlesIn(d, lang).slice(0, 3);
 ---
@@ -67,24 +72,32 @@ const articles = articlesIn(d, lang).slice(0, 3);
   }
 
   {
-    why && why.data.items.length > 0 && (
-      <Section id="why" lang={lang} title={L(why.data.title)} intro={why.data.intro && L(why.data.intro)} draft={isDraft(why)} tone="surface" contained>
-        <FeatureGrid items={why.data.items.map((i) => ({ title: L(i.title), text: L(i.text) }))} />
+    services && services.data.items.length > 0 && (
+      <Section id="services" lang={lang} title={L(services.data.title)} intro={services.data.intro && L(services.data.intro)} draft={isDraft(services)} tone="surface" contained {...src(services)}>
+        <FeatureGrid items={services.data.items.map((i) => ({ title: L(i.title), text: L(i.text) }))} />
       </Section>
     )
   }
 
   {
     process && process.data.items.length > 0 && (
-      <Section id="process" lang={lang} title={L(process.data.title)} intro={process.data.intro && L(process.data.intro)} draft={isDraft(process)} contained>
+      <Section id="process" lang={lang} title={L(process.data.title)} intro={process.data.intro && L(process.data.intro)} draft={isDraft(process)} contained {...src(process)}>
         <Steps steps={process.data.items.map((i) => ({ title: L(i.title), text: L(i.text) }))} />
       </Section>
     )
   }
 
   {
+    why && why.data.items.length > 0 && (
+      <Section id="why" lang={lang} title={L(why.data.title)} intro={why.data.intro && L(why.data.intro)} draft={isDraft(why)} tone="surface" contained {...src(why)}>
+        <FeatureGrid items={why.data.items.map((i) => ({ title: L(i.title), text: L(i.text) }))} />
+      </Section>
+    )
+  }
+
+  {
     featured.length > 0 && (
-      <Section id="featured" lang={lang} title={ui.featuredUniversities} tone="surface" contained>
+      <Section id="featured" lang={lang} title={ui.featuredUniversities} contained>
         <ul class="grid">
           {featured.map((u) => (
             <li>
@@ -107,7 +120,7 @@ const articles = articlesIn(d, lang).slice(0, 3);
 
   {
     stories && stories.data.items.length > 0 && (
-      <Section id="stories" lang={lang} title={L(stories.data.title)} intro={stories.data.intro && L(stories.data.intro)} draft={isDraft(stories)} contained>
+      <Section id="stories" lang={lang} title={L(stories.data.title)} intro={stories.data.intro && L(stories.data.intro)} draft={isDraft(stories)} tone="surface" contained {...src(stories)}>
         <FeatureGrid items={stories.data.items.map((i) => ({ title: L(i.title), text: L(i.text) }))} />
       </Section>
     )
@@ -115,7 +128,7 @@ const articles = articlesIn(d, lang).slice(0, 3);
 
   {
     faq && faq.data.items.length > 0 && (
-      <Section id="faq" lang={lang} title={L(faq.data.title)} intro={faq.data.intro && L(faq.data.intro)} draft={isDraft(faq)} contained>
+      <Section id="faq" lang={lang} title={L(faq.data.title)} intro={faq.data.intro && L(faq.data.intro)} draft={isDraft(faq)} contained {...src(faq)}>
         <Faq items={faq.data.items.map((i) => ({ title: L(i.title), text: L(i.text) }))} />
       </Section>
     )

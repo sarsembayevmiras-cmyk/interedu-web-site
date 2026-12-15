@@ -2,6 +2,7 @@
 // Sayfa bölümü: başlık (h2, kimlikli), isteğe bağlı giriş metni ve "taslak metin" işareti.
 // Ana sayfa ve ülke sayfaları aynı bileşeni kullanır. `tone`: zemin rengi (bant).
 import Container from "./Container.astro";
+import SourceList from "./SourceList.astro";
 import { t, type Lang } from "../i18n/index.ts";
 interface Props {
   id: string;
@@ -13,8 +14,11 @@ interface Props {
   tone?: "plain" | "surface";
   /** Ana sayfadaki gibi tam genişlik bantlarda kendi kapsayıcısını açar. */
   contained?: boolean;
+  /** Olgusal iddia içeren bölümün resmî kaynakları (varsa bölüm sonunda listelenir). */
+  sources?: { title: string; url: string }[];
+  verifiedAt?: Date;
 }
-const { id, lang, title, intro, draft = false, tone = "plain", contained = false } = Astro.props;
+const { id, lang, title, intro, draft = false, tone = "plain", contained = false, sources = [], verifiedAt } = Astro.props;
 const headingId = `${id}-title`;
 ---
 
@@ -28,6 +32,7 @@ const headingId = `${id}-title`;
           {intro && <p class="lead">{intro}</p>}
         </div>
         <slot />
+        {sources.length > 0 && <SourceList lang={lang} sources={sources} verifiedAt={verifiedAt} level={3} />}
       </Container>
     ) : (
       <>
@@ -37,6 +42,7 @@ const headingId = `${id}-title`;
           {intro && <p class="lead">{intro}</p>}
         </div>
         <slot />
+        {sources.length > 0 && <SourceList lang={lang} sources={sources} verifiedAt={verifiedAt} level={3} />}
       </>
     )
   }
