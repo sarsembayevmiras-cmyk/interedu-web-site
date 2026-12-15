@@ -1,7 +1,7 @@
 # Inter Edu — Proje Durumu
 
 **Son güncelleme:** 15.12.2026
-**Güncelleyen:** Claude Code (GÖREV 003 denetim düzeltmesi)
+**Güncelleyen:** Claude Code (GÖREV 003 kapanış kaydı)
 
 ## 1. Onay ve kararlar
 
@@ -19,23 +19,17 @@
 - **10.12.2026 — GÖREV 002 kabulü:** ChatGPT yeniden teknik denetimi **ONAY**; proje sahibi kararı **KABUL EDİLDİ** (onaylanan son commit `a46684a6a5f353a529b7111322fe558af32a4164`). Proje sahibi PR #4'ün birleştirilmesi, Issue #3'ün kapatılması ve kapanış raporu için Claude'a yetki verdi. Kapanış kaydı (bu değişiklik) `main`'e doğrudan değil, yalnız `docs/DURUM.md` içeren ayrı belge PR'ıyla.
 - **10.12.2026 — GÖREV 003 başlangıcı:** ChatGPT PR #5'i (GÖREV 002 kapanış kaydı, onaylanan `d31b0aa`) teknik olarak **ONAYLADI**; proje sahibinin yetkisiyle Claude birleştirdi: merge commit `c93c0ed430b4d629cbb5e97acc5ff1c0b6173a1c` (içerik onaylanan commit ile aynı). Proje sahibi GÖREV 003 kapsamını **ONAYLADI** (Issue #6). Nihai pazarlama metinleri ChatGPT taslağı ve proje sahibi onayıyla yayınlanacak; o zamana kadar `draft`.
 - **15.12.2026 — GÖREV 003 1. denetim:** ChatGPT PR #7'yi (`cc33991`) inceledi: **DÜZELTME**. Zorunlu maddeler: (1) ana sayfa metinleri eğitim danışmanlığı hizmetlerine odaklanmalı, (2) Türkiye'de güncel TR-YÖS terminolojisi, (3) Çin'e CSCA ve HSK farkı, (4) vize, kabul belgeleri ve burs koşulları resmî kaynaklarla karşılaştırılmalı, (5) Kazakça/Rusça dil kalitesi, (6) olgusal iddia içeren bölümlerde kaynak ve doğrulama tarihini zorunlu kılan şema kontrolü, (7) metinler onaya kadar `draft`, (8) testler ve K01–K20 tablosu yenilenmeli. Düzeltme aynı PR'da yapıldı (bkz. §6).
+- **15.12.2026 — GÖREV 003 kabulü:** ChatGPT 2. teknik denetimi **ONAY**; proje sahibi kararı **KABUL EDİLDİ** (onaylanan son commit `9b4c148296049420e0c16f256306e9451e45bda8`). Proje sahibi PR #7'nin birleştirilmesi, Issue #6'nın kapatılması ve kapanış raporu için Claude'a yetki verdi. **Teknik kabul, içerik veya canlı yayın onayı değildir:** tüm içerik `draft` kalır; onaysız `approvedAt`/`verifiedAt` eklenmez. Kapanış kaydı (bu değişiklik) `main`'e doğrudan değil, yalnız `docs/DURUM.md` içeren ayrı belge PR'ıyla.
 
 ## 2. Görev durumu
 
-**Aktif görev:**
-
-| | |
-| --- | --- |
-| Görev | GÖREV 003 — Ana Sayfa ve Ülke Sayfaları |
-| Issue | [#6](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/issues/6) (K01–K20) |
-| Çalışma dalı | `gorev/003-ana-sayfa-ulke-sayfalari` (`main` `c93c0ed` üzerinden) |
-| PR | [#7](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/pull/7) (Issue #6'ya bağlı tek PR; ilk teslim `55b98db`, 1. denetim `cc33991`: DÜZELTME; düzeltme commit'leri `08a59c9` ve sonrası) |
-| Durum | **Yeniden incelemeye hazır** — ChatGPT'nin 2. teknik denetimi, pazarlama metinlerinin onayı ve proje sahibinin kabulü bekleniyor |
+**Aktif görev:** Yok. GÖREV 004 (üniversite kataloğu ve gelişmiş filtreleme) için ChatGPT'nin görev talimatı bekleniyor; Issue veya çalışma dalı açılmadı.
 
 **Tamamlanan görevler:**
 
 | Görev | Sonuç |
 | --- | --- |
+| GÖREV 003 — Ana Sayfa ve Ülke Sayfaları | **Tamamlandı.** Issue [#6](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/issues/6) (K01–K20), PR [#7](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/pull/7). İlk teslim `55b98db`; 1. denetim `cc33991`: DÜZELTME (8 madde) → düzeltme `08a59c9`, `9b4c148`. 2. denetim: **ONAY**; proje sahibi **KABUL**. Onaylanan commit `9b4c148296049420e0c16f256306e9451e45bda8`. PR #7, 15.12.2026'da proje sahibinin yetkisiyle Claude tarafından birleştirildi: merge commit **`339418f18b5a30968fcfcd820e04de59caeb3add`** (ebeveynler `c93c0ed` ve onaylanan `9b4c148`; dosya ağacı onaylanan commit ile birebir aynı, `3867ac6e…`). `main` üzerinde temiz kurulum + `npm test` başarılı (birim 55/55, duman 20/20, site testi 472 + 1946). Issue #6 aynı gün kapatıldı (tamamlandı). Tüm içerik `draft`. |
 | GÖREV 002 — İçerik Modeli ve Ortak Sayfa Düzeni | **Tamamlandı.** Kapanış kaydı PR #5 → `c93c0ed` (10.12.2026). Issue [#3](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/issues/3) (K01–K20), PR [#4](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/pull/4). 1. denetim `684cdef`: DÜZELTME (K12, K13) → düzeltme `c5f8712`. 2. denetim: **ONAY**; proje sahibi **KABUL**. Onaylanan commit `a46684a6a5f353a529b7111322fe558af32a4164`. PR #4, 10.12.2026'da proje sahibinin yetkisiyle Claude tarafından birleştirildi: merge commit **`4333dc1f43bd1501c37bc43fa80f705c98173dd9`** (ebeveynler `ac7f4ce` ve onaylanan `a46684a`; içerik onaylanan commit ile birebir aynı). `main` üzerinde `npm test` başarılı (birim 43/43, site testi 369 + 1461). Issue #3 aynı gün kapatıldı (tamamlandı). |
 | GÖREV 001 — Proje Belgeleri, Teknik Değerlendirme ve Başlangıç İskeleti | **Tamamlandı.** PR #1, 06.12.2026, proje sahibi; merge commit `88d239939e485b919e340e2af82daeafecad9f71` (ebeveynler `7cc334f` ve onaylanan `558628e`). Issue açılmamıştı. Kapanış kaydı PR #2 (`ac7f4ce`, 10.12.2026, proje sahibinin yetkisiyle Claude birleştirdi). |
 
@@ -244,6 +238,16 @@ Ortam: Windows 11, Node 22.14.0, pnpm 11.25.0 (corepack), npm 10.9.2, Chrome (he
 | CRM | Derleme başarılı; CSS `5fd40222a12105b576c706d5db3c9a02`; lint 31 / 10 (değişmedi) |
 | `npm audit` | Değişmedi: 4 orta (`css-what`); bağımlılık değişikliği yok |
 
+**GÖREV 003 birleştirme sonrası `main` doğrulaması** (15.12.2026, merge commit `339418f`, Node 22.23.5):
+
+| Test | Sonuç |
+| --- | --- |
+| Birleştirme öncesi | PR başı = onaylanan `9b4c148`; çakışma yok (`MERGEABLE`, `CLEAN`); birleştirme `--match-head-commit 9b4c148…` ile |
+| İçerik eşitliği | `main` ağacı = `9b4c148` ağacı (`3867ac6e114baa9c23efcd6fd981efaa1d82392b`); `git diff 9b4c148 main` boş |
+| `npm ci && npm test` | Başarılı (çıkış 0): `astro check` 43 dosya 0 hata; birim **55/55**; duman **20/20**; `dist/` 8 sayfa **472** denetim; `dist-drafts/` 21 sayfa **1946** denetim |
+| İçerik `draft` kanıtı | `website/src/content/` altındaki 17 içerik dosyasının 17'si `draft`, `published` 0; içerik dosyalarında `approvedAt`/`verifiedAt` yok. Yayın derlemesinde görünen içerik: ülke 0/2, üniversite 0/2, program 0/2, makale 0/5, ana sayfa bölümü 0/6 |
+| `npm audit` | Değişmedi: 4 orta (`css-what`) |
+
 ## 10. Bilinen eksikler ve riskler
 
 - **`css-what` bildirimleri (10.12.2026 yayımlandı):** GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff (orta). Zincir: `astro 7.4.14 → svgo 4.1.0 → css-select 6.0.0 → css-what 7.0.0`. Düzeltilmiş `css-what 8.1.0` var, ama `css-select`'in en yeni sürümü (7.0.0) bile `^8.0.0` istiyor ve `svgo 4.1.0` `css-select ^6` kullanıyor; yani düzeltme henüz Astro zincirine ulaşmadı. `svgo` yalnız derleme sırasında, projenin kendi SVG dosyalarını işlerken çalışır; ziyaretçiye giden koda girmez ve kullanıcı girdisi işlemez. Zorla sürüm değiştirmek (npm `overrides`) onaysız sürüm değişikliği olur ve zinciri bozabilir; yapılmadı. `npm audit fix --force` Astro'yu 5.15.9'a düşürür (kırıcı değişiklik); **çalıştırılmadı**. **Neden derleme ortamıyla sınırlı:** site tamamen statik (sunucu yok); `svgo` yalnız `astro build` sırasında projenin kendi SVG dosyalarını küçültürken çağrılır; ziyaretçi girdisi hiçbir zaman CSS seçici ayrıştırıcısına ulaşmaz; derleme çıktısında istemci JavaScript'i yok (site testi denetliyor). **Karar (ChatGPT denetimi, 10.12.2026):** kayıt altında tut, uyumlu üst sürümü bekle, **canlıya yayından önce yeniden değerlendir**; onaysız bağımlılık değişikliği yapma. **GÖREV 003 kontrolü (10.12.2026):** durum değişmedi — `svgo` en yeni sürümü 4.1.0 hâlâ `css-select ^6` / `css-what ^7` istiyor; `npm audit` 4 orta bulgu. Bağımlılık değiştirilmedi. **15.12.2026 kontrolü:** değişmedi (`svgo` 4.1.0, `css-select ^6`; `npm audit` 4 orta).
@@ -276,11 +280,12 @@ Ortam: Windows 11, Node 22.14.0, pnpm 11.25.0 (corepack), npm 10.9.2, Chrome (he
 - [x] PR #5 birleştirildi (`c93c0ed`); GÖREV 003 dalı ve Issue #6 kaydı
 - [x] GÖREV 003: ana sayfa (9 bölüm), Türkiye/Çin sayfa şablonu, ortak bölüm bileşenleri, `sections` koleksiyonu ve onay kuralı, CTA (formsuz), testler, Lighthouse
 - [x] GÖREV 003 1. denetim düzeltmesi: danışmanlık odaklı metinler ve `services` bölümü, TR-YÖS, CSCA/HSK, burs/vize bilgileri resmî kaynaklarla, `claims` şema kuralı, testler (15.12.2026)
+- [x] GÖREV 003: ChatGPT 2. denetim ONAY, proje sahibi KABUL, PR #7 birleştirmesi (`339418f`), Issue #6 kapatıldı (15.12.2026)
 - [ ] Yönetim paneli: sonraki görevler (§7)
 
 ## 12. Sıradaki çalışma
 
-GÖREV 003 PR'ı (1. denetim düzeltmesi yapıldı) ChatGPT'nin 2. teknik denetimini, pazarlama metinlerinin onayını ve proje sahibinin kabulünü bekliyor. PR birleştirilmeyecek, Issue #6 kapatılmayacak, GÖREV 004'e başlanmayacak.
+GÖREV 003 tamamlandı (PR #7 → `339418f`, Issue #6 kapalı). Sıradaki görev **GÖREV 004 — üniversite kataloğu ve gelişmiş filtreleme**; ChatGPT bu kapanış kaydını denetledikten sonra ayrıntılı kapsamı hazırlayacak. Talimat gelmeden Issue veya çalışma dalı açılmayacak.
 
 **Sonraki görevlere devredilen açık konular ve teknik riskler:**
 
@@ -292,6 +297,12 @@ GÖREV 003 PR'ı (1. denetim düzeltmesi yapıldı) ChatGPT'nin 2. teknik deneti
 6. **Mevcut CRM lint sorunları:** CRM kaynak kodunda önceden var olan hatalar (kaynak klasörleriyle sınırlı komutla 31 hata / 10 uyarı; GÖREV 001 kaydında `pnpm lint` 29 / 9). GÖREV 002 yeni hata eklemedi; CRM'ye dokunulmadı.
 7. **Kişisel veri ve hukuki uygunluk** (karar 4): hukukçu onayı olmadan gerçek müşteri verisi toplanmayacak; `lib/initial-students.ts` içinde kaynak kodda kişisel veri var (bilinen, önceden var olan).
 8. **CRM bağlantı anahtarı:** `PUBLIC_SITE_BRIDGE_KEY` henüz doğrulanmadı (karar 3); form/CRM entegrasyonu görevinde doğrulanacak. Değeri istenmeyecek ve paylaşılmayacak.
-9. Diğer: CRM canlı sürümü (Sites) GitHub'dan bağımsız; Node 22.23.5 bu bilgisayarda yan kurulum (§10); ChatGPT testleri kendisi çalıştıramıyor (GitHub Actions önerisi kapsam dışı); `Button` bileşeni hazır ama henüz kullanılmıyor.
+9. **GÖREV 003'ten devredilen içerik konuları** (tüm metinler `draft`; yayın için proje sahibinin yazılı onayı + `approvedAt`, olgusal bölümde ayrıca `verifiedAt` gerekir):
+   - Kazakça ve Rusça metinlerin nihai içerik onayı (ana dil kontrolü önerilir).
+   - Inter Edu hizmet kapsamının (`services` bölümü) proje sahibince doğrulanması.
+   - CSCA ders gereksinimleri (bölüme göre fizik/kimya; sınav dili) resmî CSCA kaynağından (csca.cn okunamadı) doğrulanmalı.
+   - Kazakistan'a özgü burs (CGS hükümetlerarası kontenjan) ve vize koşulları (Türkiye'ye vizesiz kalış süresi, Göç İdaresi öğrenci ikameti sayfası) resmî kaynaktan doğrulanmalı.
+   - Güncel burs dönemleri (Türkiye Bursları, CGS) ve TR-YÖS takvimi her yayından önce yeniden doğrulanmalı.
+10. Diğer: CRM canlı sürümü (Sites) GitHub'dan bağımsız; Node 22.23.5 bu bilgisayarda yan kurulum (§10); ChatGPT testleri kendisi çalıştıramıyor (GitHub Actions önerisi kapsam dışı).
 
 **Önerilen sonraki adımlar (görev değildir):** nihai ana sayfa ve ülke sayfası metinleri (ChatGPT taslağı → Miras onayı); örnek içeriklerin doğrulanıp yayına alınması; mevcut CRM kataloğundaki 5 Türk üniversitesinin yeni modele taşınması; yönetim paneli (§7).
