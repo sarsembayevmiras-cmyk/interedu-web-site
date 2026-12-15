@@ -1,7 +1,7 @@
 # Inter Edu — Proje Durumu
 
 **Son güncelleme:** 15.12.2026
-**Güncelleyen:** Claude Code (GÖREV 003 kapanış kaydı)
+**Güncelleyen:** Claude Code (GÖREV 004 başlangıcı)
 
 ## 1. Onay ve kararlar
 
@@ -19,11 +19,29 @@
 - **10.12.2026 — GÖREV 002 kabulü:** ChatGPT yeniden teknik denetimi **ONAY**; proje sahibi kararı **KABUL EDİLDİ** (onaylanan son commit `a46684a6a5f353a529b7111322fe558af32a4164`). Proje sahibi PR #4'ün birleştirilmesi, Issue #3'ün kapatılması ve kapanış raporu için Claude'a yetki verdi. Kapanış kaydı (bu değişiklik) `main`'e doğrudan değil, yalnız `docs/DURUM.md` içeren ayrı belge PR'ıyla.
 - **10.12.2026 — GÖREV 003 başlangıcı:** ChatGPT PR #5'i (GÖREV 002 kapanış kaydı, onaylanan `d31b0aa`) teknik olarak **ONAYLADI**; proje sahibinin yetkisiyle Claude birleştirdi: merge commit `c93c0ed430b4d629cbb5e97acc5ff1c0b6173a1c` (içerik onaylanan commit ile aynı). Proje sahibi GÖREV 003 kapsamını **ONAYLADI** (Issue #6). Nihai pazarlama metinleri ChatGPT taslağı ve proje sahibi onayıyla yayınlanacak; o zamana kadar `draft`.
 - **15.12.2026 — GÖREV 003 1. denetim:** ChatGPT PR #7'yi (`cc33991`) inceledi: **DÜZELTME**. Zorunlu maddeler: (1) ana sayfa metinleri eğitim danışmanlığı hizmetlerine odaklanmalı, (2) Türkiye'de güncel TR-YÖS terminolojisi, (3) Çin'e CSCA ve HSK farkı, (4) vize, kabul belgeleri ve burs koşulları resmî kaynaklarla karşılaştırılmalı, (5) Kazakça/Rusça dil kalitesi, (6) olgusal iddia içeren bölümlerde kaynak ve doğrulama tarihini zorunlu kılan şema kontrolü, (7) metinler onaya kadar `draft`, (8) testler ve K01–K20 tablosu yenilenmeli. Düzeltme aynı PR'da yapıldı (bkz. §6).
-- **15.12.2026 — GÖREV 003 kabulü:** ChatGPT 2. teknik denetimi **ONAY**; proje sahibi kararı **KABUL EDİLDİ** (onaylanan son commit `9b4c148296049420e0c16f256306e9451e45bda8`). Proje sahibi PR #7'nin birleştirilmesi, Issue #6'nın kapatılması ve kapanış raporu için Claude'a yetki verdi. **Teknik kabul, içerik veya canlı yayın onayı değildir:** tüm içerik `draft` kalır; onaysız `approvedAt`/`verifiedAt` eklenmez. Kapanış kaydı (bu değişiklik) `main`'e doğrudan değil, yalnız `docs/DURUM.md` içeren ayrı belge PR'ıyla.
+- **15.12.2026 — GÖREV 003 kabulü:** ChatGPT 2. teknik denetimi **ONAY**; proje sahibi kararı **KABUL EDİLDİ** (onaylanan son commit `9b4c148296049420e0c16f256306e9451e45bda8`). Proje sahibi PR #7'nin birleştirilmesi, Issue #6'nın kapatılması ve kapanış raporu için Claude'a yetki verdi. **Teknik kabul, içerik veya canlı yayın onayı değildir:** tüm içerik `draft` kalır; onaysız `approvedAt`/`verifiedAt` eklenmez. Kapanış kaydı  `main`'e doğrudan değil, yalnız `docs/DURUM.md` içeren ayrı belge PR'ıyla.
+- **15.12.2026 — PR #8 (GÖREV 003 kapanış kaydı):** ChatGPT teknik denetimi **ONAY** (onaylanan `a8c6e9f414731fa6f8ecc98d3b1f1a17d9b526f7`); proje sahibinin yetkisiyle Claude birleştirdi: merge commit `a4fd58cb0bb56a13ffcc1530c4a58e6af6c2dadb` (içerik onaylanan commit ile aynı).
+- **15.12.2026 — GÖREV 004 başlangıcı:** Proje sahibi kapsamı onayladı; Issue [#9](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/issues/9) açıldı. Proje sahibi WhatsApp ile **KARAR: BAŞLA** ve şu 7 teknik kararı iletti:
+  1. **İstemci JavaScript'i:** ONAY — yalnız katalog sayfalarında, filtreleme ve arama için gerekli, küçük ve bağımlılıksız. JavaScript testi buna göre güncellenecek; diğer sayfalarda istemci JavaScript'i olmadığı denetlenmeye devam edecek. Normal derlemede taslak içerik HTML, JSON veya JavaScript üzerinden sızmayacak. Kullanıcı girdisi güvenli işlenecek. JavaScript kapalıyken temel liste ve detay bağlantıları çalışacak.
+  2. **Uzmanlık alanı sınıflandırması:** Claude listeyi önerir, ChatGPT değerlendirir, Miras nihai onayı verir. Sabit kategori kimlikleri ve merkezî KK/RU çevirileri. Onay beklerken sınıflandırmadan bağımsız işler sürer.
+  3. **Ücret filtresi:** yalnız yıllık kaydedilmiş, akademik yılı ve para birimi belirtilmiş ücretler. Dönemlik ve toplam ücret otomatik çevrilmez. Bilinmeyen ücret sıfır sayılmaz; doğrulanmış ücretsiz eğitim açıkça sıfır olarak modellenebilir. Ücret filtresi kapalıyken diğer programlar görünmeye devam eder.
+  4. **Sentetik test verileri:** yalnız ayrı test ortamında veya test derlemesinde; normal yayın derlemesine ve taslak önizlemeye girmez. İki derleme için de sentetik veri sızıntısı negatif testi.
+  5. **Program adresi:** ONAY — `/{dil}/universities/{üniversite-slug}/{program-slug}/`. KK ve RU'da slug aynı; program slug'ı üniversite içinde benzersiz; mevcut üniversite adresleri ve dil geçişleri korunur.
+  6. **Burs durumu:** üç durum ONAY — mevcut / mevcut değil / bilinmiyor. "Bilinmiyor" "mevcut değil" sayılmaz.
+  7. **CRM kataloğu:** yalnız veri eşleştirme planı. Veri aktarımı, CRM kaynak kodu değişikliği veya kişisel veri kopyalama yok.
+  Önceki bütün güvenlik, taslak içerik, CRM izolasyonu, SEO ve test kuralları geçerli. Tamamlanınca Issue #9'a bağlı tek PR; ChatGPT teknik onayı ve proje sahibi kabulü olmadan birleştirme, Issue kapatma veya GÖREV 005 yok.
 
 ## 2. Görev durumu
 
-**Aktif görev:** Yok. GÖREV 004 (üniversite kataloğu ve gelişmiş filtreleme) için ChatGPT'nin görev talimatı bekleniyor; Issue veya çalışma dalı açılmadı.
+**Aktif görev:**
+
+| | |
+| --- | --- |
+| Görev | GÖREV 004 — Üniversite Kataloğu ve Gelişmiş Filtreleme |
+| Issue | [#9](https://github.com/sarsembayevmiras-cmyk/interedu-web-site/issues/9) (K01–K20) |
+| Çalışma dalı | `gorev/004-universite-katalogu` (`main` `a4fd58c` üzerinden) |
+| PR | Henüz yok (görev tamamlanınca Issue #9'a bağlı tek PR) |
+| Durum | **Geliştirme sürüyor.** Uzmanlık alanı kategori listesi onaya sunuldu (ChatGPT değerlendirmesi + Miras onayı bekleniyor) |
 
 **Tamamlanan görevler:**
 
@@ -285,7 +303,7 @@ Ortam: Windows 11, Node 22.14.0, pnpm 11.25.0 (corepack), npm 10.9.2, Chrome (he
 
 ## 12. Sıradaki çalışma
 
-GÖREV 003 tamamlandı (PR #7 → `339418f`, Issue #6 kapalı). Sıradaki görev **GÖREV 004 — üniversite kataloğu ve gelişmiş filtreleme**; ChatGPT bu kapanış kaydını denetledikten sonra ayrıntılı kapsamı hazırlayacak. Talimat gelmeden Issue veya çalışma dalı açılmayacak.
+GÖREV 004 geliştirmesi sürüyor (Issue #9, dal `gorev/004-universite-katalogu`). Uzmanlık alanı kategori listesi onay bekliyor; onaya kadar sınıflandırmadan bağımsız işler yapılıyor. Tüm içerik `draft` kalır; PR birleştirilmeyecek, Issue #9 kapatılmayacak, GÖREV 005'e başlanmayacak (ChatGPT teknik onayı ve proje sahibi kabulü olmadan).
 
 **Sonraki görevlere devredilen açık konular ve teknik riskler:**
 
