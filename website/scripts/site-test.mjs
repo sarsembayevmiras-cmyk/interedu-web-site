@@ -334,7 +334,10 @@ group("Katalog: kart listesi JS'siz çalışır; filtre verisi yalnız görünü
       }
     }
     check((h.match(/<li[^>]*data-uni=/g) ?? []).length === unis.length, `${f}: kart sayısı`);
-    check(/<div class="catalog__filters"[^>]*data-catalog-filters[^>]*hidden/.test(h), `${f}: filtre paneli JS'siz gizli değil`);
+    // Panel JS kapalıyken CSS ile gizli (display:none), betik açıkken "scripting" medya sorgusuyla görünür.
+    const css = files.filter((x) => x.endsWith(".css")).map(read).join("\n") + (h.match(/<style>[\s\S]*?<\/style>/g) ?? []).join("\n");
+    check(/class="catalog__filters[^"]*"[^>]*data-catalog-filters/.test(h) && /\.catalog__filters\[[^\]]+\]\{display:none\}|\.catalog__filters[^{]*\{display:none\}/.test(css.replace(/\s+/g, "")), `${f}: filtre paneli JS'siz gizli değil`);
+    check(/@media\s*\(scripting:\s*enabled\)/.test(css), `${f}: betik açık medya sorgusu yok`);
     check(/<noscript>/.test(h), `${f}: JS kapalı için açıklama yok`);
     check(/role="status"[^>]*aria-live="polite"/.test(h), `${f}: erişilebilir sonuç sayısı yok`);
     for (const id of [...h.matchAll(/<(?:input|select)\b[^>]*\bid="([^"]+)"/g)].map((m) => m[1])) {

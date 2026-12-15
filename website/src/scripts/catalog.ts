@@ -48,7 +48,10 @@ function init() {
 
   /** Şehir listesi seçili ülkeye göre yeniden kurulur (DOM API ile; metinler veriden, HTML yok). */
   const renderCities = (country?: string, selected?: string) => {
-    const list = citiesFor(data.allowed, country);
+    // Şehirler bu dildeki adlarına göre alfabetik.
+    const list = citiesFor(data.allowed, country).sort((a, b) =>
+      (data.cityNames[a] ?? a).localeCompare(data.cityNames[b] ?? b, document.documentElement.lang),
+    );
     citySelect.replaceChildren(new Option(anyCity, ""));
     for (const c of list) citySelect.add(new Option(data.cityNames[c] ?? c, c));
     citySelect.value = selected && list.includes(selected) ? selected : "";
@@ -149,7 +152,8 @@ function init() {
   if (toQuery(initial) !== location.search) history.replaceState(null, "", urlFor(initial));
   writeForm(initial);
   apply(initial);
-  wrap.hidden = false;
+  wrap.classList.add("is-ready");
+  document.querySelector("[data-catalog-results]")?.classList.add("is-ready");
 }
 
 init();

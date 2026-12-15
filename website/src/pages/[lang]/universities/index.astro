@@ -46,7 +46,7 @@ const clientData = safeJson({ universities: unis, allowed, cityNames: cityName, 
         <noscript>
           <p class="catalog__note">{ui.noscriptFilters}</p>
         </noscript>
-        <div class="catalog__filters" data-catalog-filters hidden>
+        <div class="catalog__filters" data-catalog-filters>
           <button type="button" class="filters-toggle" data-filters-toggle aria-expanded="false" aria-controls="catalog-filters">
             {ui.filtersShow}
           </button>
@@ -60,14 +60,18 @@ const clientData = safeJson({ universities: unis, allowed, cityNames: cityName, 
               <label for="f-country">{ui.country}</label>
               <select id="f-country" name="country">
                 <option value="">{ui.filterAny}</option>
-                {allowed.countries.map((c) => <option value={c}>{countryName[c]}</option>)}
+                {d.countries.filter((c) => allowed.countries.includes(c.id)).map((c) => <option value={c.id}>{countryName[c.id]}</option>)}
               </select>
             </div>
             <div class="field">
               <label for="f-city">{ui.city}</label>
               <select id="f-city" name="city">
                 <option value="">{ui.filterAny}</option>
-                {Object.keys(allowed.cities).map((c) => <option value={c}>{cityName[c]}</option>)}
+                {Object.keys(allowed.cities)
+                  .sort((a, b) => cityName[a].localeCompare(cityName[b], lang))
+                  .map((c) => (
+                    <option value={c}>{cityName[c]}</option>
+                  ))}
               </select>
             </div>
             <div class="field">
@@ -129,7 +133,7 @@ const clientData = safeJson({ universities: unis, allowed, cityNames: cityName, 
             <button type="button" class="filters__clear" data-catalog-clear>{ui.clearFilters}</button>
           </form>
         </div>
-        <div class="catalog__results">
+        <div class="catalog__results" data-catalog-results>
           <p class="catalog__count" role="status" aria-live="polite" aria-atomic="true" data-catalog-count>{countText}</p>
           <div class="catalog__empty" data-catalog-empty hidden>
             <p>{ui.noResults}</p>
@@ -208,6 +212,33 @@ const clientData = safeJson({ universities: unis, allowed, cityNames: cityName, 
   .catalog {
     display: grid;
     gap: var(--ie-space-6);
+  }
+  /*
+   * Filtre paneli yalnız betik açıkken görünür; JS kapalıyken liste tek başına çalışır.
+   * Betik açık tarayıcıda panel ilk boyamadan itibaren yerindedir (düzen kayması yok). "scripting" medya
+   * sorgusunu bilmeyen tarayıcıda betik "is-ready" ekleyerek gösterir.
+   * Liste, adresteki filtre uygulanana kadar görünmez tutulur (kartlar gizlenirken kayma olmasın);
+   * betik çalışmazsa 1,5 sn sonra kendiliğinden görünür.
+   */
+  .catalog__filters {
+    display: none;
+  }
+  .catalog__filters.is-ready {
+    display: block;
+  }
+  @media (scripting: enabled) {
+    .catalog__filters {
+      display: block;
+    }
+    .catalog__results:not(.is-ready) {
+      visibility: hidden;
+      animation: catalog-reveal 0s linear 1.5s forwards;
+    }
+  }
+  @keyframes catalog-reveal {
+    to {
+      visibility: visible;
+    }
   }
   [hidden] {
     display: none !important;
@@ -304,7 +335,7 @@ const clientData = safeJson({ universities: unis, allowed, cityNames: cityName, 
   }
   .uni-facts {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: minmax(6.5rem, max-content) 1fr;
     gap: var(--ie-space-1) var(--ie-space-3);
     margin: var(--ie-space-2) 0 0;
     font-size: var(--ie-text-sm);
@@ -336,8 +367,6 @@ const clientData = safeJson({ universities: unis, allowed, cityNames: cityName, 
   .uni-programs a {
     position: relative;
     z-index: 1;
-    display: inline-block;
-    min-height: 24px;
   }
   .uni-programs__meta {
     color: var(--ie-muted);
@@ -358,7 +387,7 @@ const clientData = safeJson({ universities: unis, allowed, cityNames: cityName, 
       top: var(--ie-space-4);
     }
     .catalog__list {
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
     }
   }
 </style>
