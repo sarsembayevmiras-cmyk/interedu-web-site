@@ -62,6 +62,11 @@ const headingId = `${id}-title`;
   .section__head h2 {
     margin-top: 0;
   }
+  /* Olgusal bölümün kaynak listesi içerikten ayrık dursun. */
+  .section > :global(.sources),
+  .section :global(.container > .sources) {
+    margin-top: var(--ie-space-8);
+  }
   .section__draft {
     display: inline-block;
     font-size: var(--ie-text-sm);
